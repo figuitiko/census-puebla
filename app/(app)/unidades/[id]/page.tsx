@@ -81,9 +81,18 @@ export default async function DossierPage(props: PageProps<"/unidades/[id]">) {
         </TabsContent>
 
         <TabsContent value="fotos" className="flex flex-col gap-3 pt-4">
-          <p className="text-sm text-muted-foreground">
-            {capture.evidence.length} de {capture.minPhotos} fotos requeridas
-          </p>
+          <div className="flex items-center justify-between gap-3">
+            <p className="text-sm text-muted-foreground">
+              {capture.evidence.length} de {capture.minPhotos} fotos requeridas
+            </p>
+            {capture.evidence.length > 0 && (
+              <Button asChild variant="outline" size="sm">
+                <a href={`/api/reports/unidades/${id}/photos`} download>
+                  <Download /> Descargar todas
+                </a>
+              </Button>
+            )}
+          </div>
           <EvidenceGrid photos={capture.evidence} />
         </TabsContent>
 

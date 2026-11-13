@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Download } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { getCapture } from "@/features/census/queries";
 import { EvidenceGrid } from "@/features/evidence/components/evidence-grid";
 import { CedulaSummary } from "@/features/review/components/cedula-summary";
@@ -59,9 +61,18 @@ export default async function ReviewDetailPage(props: PageProps<"/review/[unitId
       <section className="flex flex-col gap-3">
         <div className="flex items-center justify-between">
           <h2 className="text-base font-semibold">25. Evidencia fotográfica</h2>
-          <Badge variant="secondary">
-            {capture.evidence.length}/{capture.minPhotos}
-          </Badge>
+          <div className="flex items-center gap-2">
+            {capture.evidence.length > 0 && (
+              <Button asChild variant="outline" size="sm">
+                <a href={`/api/reports/unidades/${unitId}/photos`} download>
+                  <Download /> Descargar todas
+                </a>
+              </Button>
+            )}
+            <Badge variant="secondary">
+              {capture.evidence.length}/{capture.minPhotos}
+            </Badge>
+          </div>
         </div>
         <EvidenceGrid photos={capture.evidence} />
       </section>

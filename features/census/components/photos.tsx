@@ -1,7 +1,7 @@
 "use client";
 
 import { upload } from "@vercel/blob/client";
-import { ImagePlus, Trash2 } from "lucide-react";
+import { Download, ImagePlus, Trash2 } from "lucide-react";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 import {
@@ -170,6 +170,11 @@ export function Photos({ unitId, submissionId, photos, minPhotos, maxPhotos, dis
               {/* Private route: next/image would need the optimizer to authenticate, a plain img is intended. */}
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={`/api/evidence/${photo.id}`} alt={`Foto ${index + 1}`} loading="lazy" className="size-full object-cover" />
+              <Button asChild size="icon" variant="secondary" className="absolute left-1 top-1 size-7">
+                <a href={`/api/evidence/${photo.id}?download=1&name=foto_${index + 1}`} download aria-label={`Descargar foto ${index + 1}`}>
+                  <Download />
+                </a>
+              </Button>
               {!disabled && (
                 <AlertDialog>
                   <AlertDialogTrigger asChild>

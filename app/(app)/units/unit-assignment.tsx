@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { assignUnit, planUnit, type ActionState } from "./actions";
+import { capitalizeName } from "@/lib/format";
 
 const UNASSIGNED = "none"; // Radix Select cannot use an empty string as a value
 
@@ -39,7 +40,7 @@ export function UnitAssignment({ unitId, assigneeId, plannedDate, encuestadores 
           <SelectItem value={UNASSIGNED}>Sin asignar</SelectItem>
           {encuestadores.map((user) => (
             <SelectItem key={user.id} value={user.id}>
-              {user.name}
+              {capitalizeName(user.name)}
             </SelectItem>
           ))}
         </SelectContent>

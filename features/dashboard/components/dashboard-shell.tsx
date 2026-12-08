@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 import { STATE_LABELS, UNIT_STATES, hasActiveFilters, type UnitFilters } from "../filters";
+import { capitalizeName } from "@/lib/format";
 
 const ALL = "all"; // Radix Select cannot use "" as a value
 
@@ -65,7 +66,7 @@ export function DashboardShell({ filters, options, children }: Props) {
           items={[
             [ALL, "Todos"],
             ["none", "Sin asignar"],
-            ...options.assignees.map((a): [string, string] => [a.id, a.name]),
+            ...options.assignees.map((a): [string, string] => [a.id, capitalizeName(a.name)]),
           ]}
         />
         <FilterSelect

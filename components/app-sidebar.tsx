@@ -42,6 +42,7 @@ import { can, type Action } from "@/lib/permissions";
 import { ROLE_LABELS } from "@/lib/roles";
 import type { SessionUser } from "@/lib/dal";
 import type { Role } from "@/lib/generated/prisma/enums";
+import { capitalizeName } from "@/lib/format";
 
 type NavItem = { title: string; href: string; icon: LucideIcon; action?: Action; roles?: Role[] };
 
@@ -144,10 +145,10 @@ export function AppSidebar({ user }: { user: SessionUser }) {
               <DropdownMenuTrigger asChild>
                 <SidebarMenuButton size="lg" className="data-[state=open]:bg-sidebar-accent">
                   <Avatar className="size-8 rounded-lg">
-                    <AvatarFallback className="rounded-lg">{initials(user.name)}</AvatarFallback>
+                    <AvatarFallback className="rounded-lg">{initials(capitalizeName(user.name))}</AvatarFallback>
                   </Avatar>
                   <div className="grid flex-1 text-left text-sm leading-tight">
-                    <span className="truncate font-medium">{user.name}</span>
+                    <span className="truncate font-medium">{capitalizeName(user.name)}</span>
                     <span className="truncate text-xs text-muted-foreground">{ROLE_LABELS[user.role]}</span>
                   </div>
                   <ChevronsUpDown className="ml-auto size-4" />
@@ -159,7 +160,7 @@ export function AppSidebar({ user }: { user: SessionUser }) {
                 className="min-w-56"
               >
                 <DropdownMenuLabel className="font-normal">
-                  <p className="truncate text-sm font-medium">{user.name}</p>
+                  <p className="truncate text-sm font-medium">{capitalizeName(user.name)}</p>
                   <p className="truncate text-xs text-muted-foreground">{user.email}</p>
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />

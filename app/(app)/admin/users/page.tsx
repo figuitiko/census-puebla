@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/table";
 import { CreateUserDialog } from "./create-user-dialog";
 import { UserRowActions } from "./user-row-actions";
+import { capitalizeName } from "@/lib/format";
 
 export default async function AdminUsersPage() {
   const admin = await requireCan("admin:manage");
@@ -40,7 +41,7 @@ export default async function AdminUsersPage() {
         <TableBody>
           {users.map((user) => (
             <TableRow key={user.id}>
-              <TableCell className="font-medium">{user.name}</TableCell>
+              <TableCell className="font-medium">{capitalizeName(user.name)}</TableCell>
               <TableCell>{user.email}</TableCell>
               <TableCell>{user.role}</TableCell>
               <TableCell>

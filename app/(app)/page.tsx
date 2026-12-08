@@ -5,6 +5,7 @@ import { requireUser } from "@/lib/dal";
 import { can, type Action } from "@/lib/permissions";
 import { ROLE_LABELS } from "@/lib/roles";
 import type { Role } from "@/lib/generated/prisma/enums";
+import { capitalizeName } from "@/lib/format";
 
 const SHORTCUTS: { title: string; description: string; href: string; icon: LucideIcon; action?: Action; roles?: Role[] }[] = [
   { title: "Tablero", description: "Avance, indicadores, mapa y registro de unidades", href: "/dashboard", icon: LayoutDashboard, roles: ["ADMIN", "COORDINADOR", "VISOR"] },
@@ -24,7 +25,7 @@ export default async function Home() {
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-6 p-6">
       <header>
-        <h1 className="text-2xl font-semibold">Hola, {user.name}</h1>
+        <h1 className="text-2xl font-semibold">Hola, {capitalizeName(user.name)}</h1>
         <p className="text-sm text-muted-foreground">Sesión como {ROLE_LABELS[user.role]}</p>
       </header>
 

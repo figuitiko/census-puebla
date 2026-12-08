@@ -3,6 +3,7 @@ import { requireUser } from "@/lib/dal";
 import { can } from "@/lib/permissions";
 import { getCapture, canOpenUnit } from "@/features/census/queries";
 import { Wizard } from "@/features/census/components/wizard";
+import { capitalizeName } from "@/lib/format";
 
 export default async function CapturePage(props: PageProps<"/campo/[unitId]">) {
   const user = await requireUser();
@@ -33,7 +34,7 @@ export default async function CapturePage(props: PageProps<"/campo/[unitId]">) {
       }
       initialValues={capture.values}
       visitedAt={capture.visitedAt?.toISOString() ?? null}
-      responsible={capture.authorName ?? user.name}
+      responsible={capture.authorName ?? capitalizeName(user.name)}
       readOnly={readOnly}
     />
   );

@@ -4,6 +4,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { listReviewQueue } from "@/features/review/queries";
 import { STATUS_LABELS } from "@/lib/catalogs";
 import { requireCan } from "@/lib/dal";
+import { capitalizeName } from "@/lib/format";
 
 export default async function ReviewPage() {
   await requireCan("submission:review");
@@ -40,7 +41,7 @@ export default async function ReviewPage() {
                   </Link>
                 </TableCell>
                 <TableCell className="font-medium">{complex.name}</TableCell>
-                <TableCell>{submission.author.name}</TableCell>
+                <TableCell>{capitalizeName(submission.author.name)}</TableCell>
                 <TableCell>{submission.submittedAt?.toLocaleDateString("es-MX") ?? "—"}</TableCell>
                 <TableCell>{submission._count.evidence}</TableCell>
                 <TableCell>

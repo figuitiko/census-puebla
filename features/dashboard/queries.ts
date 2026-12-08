@@ -1,6 +1,7 @@
 import { getCampaign } from "@/lib/campaign";
 import { getMinPhotos } from "@/lib/campaign-rules";
 import { prisma } from "@/lib/prisma";
+import { capitalizeName } from "@/lib/format";
 import type { UnitRow } from "./rows";
 
 /**
@@ -38,7 +39,7 @@ export async function getCampaignRows() {
     junta: unit.complex.juntaAuxiliar,
     inScope: unit.inScope,
     assigneeId: unit.assignedTo?.id ?? null,
-    assigneeName: unit.assignedTo?.name ?? null,
+    assigneeName: unit.assignedTo ? capitalizeName(unit.assignedTo.name) : null,
     state: unit.submission?.status ?? "NOT_STARTED",
     dwellings: unit.submission?.dwellings ?? null,
     photos: unit.submission?._count.evidence ?? 0,

@@ -48,73 +48,77 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
+/*
+ * Brand palette, taken from the dossier PDF (features/reports/dossier-pdf.tsx):
+ * wine #611232, crimson #9b2247, gold #a57f2c, gold-soft #e6d194, cream #fbf3e4, green #235b4e, text #2b2b2b.
+ */
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
+  --background: #ffffff;
+  --foreground: #2b2b2b;
+  --card: #ffffff;
+  --card-foreground: #2b2b2b;
+  --popover: #ffffff;
+  --popover-foreground: #2b2b2b;
+  --primary: #611232;
+  --primary-foreground: #ffffff;
+  --secondary: #fbf3e4;
+  --secondary-foreground: #611232;
+  --muted: #fbf3e4;
+  --muted-foreground: #6e6560;
+  --accent: #f6e9cc;
+  --accent-foreground: #611232;
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
+  --border: #eadfce;
+  --input: #eadfce;
+  --ring: #a57f2c;
+  --chart-1: #611232;
+  --chart-2: #9b2247;
+  --chart-3: #a57f2c;
+  --chart-4: #e6d194;
+  --chart-5: #235b4e;
   --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --sidebar: #fbf3e4;
+  --sidebar-foreground: #2b2b2b;
+  --sidebar-primary: #611232;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #f1dfb8;
+  --sidebar-accent-foreground: #611232;
+  --sidebar-border: #eadfce;
+  --sidebar-ring: #a57f2c;
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
+  --background: #1c1416;
+  --foreground: #f5ece0;
+  --card: #271a1e;
+  --card-foreground: #f5ece0;
+  --popover: #271a1e;
+  --popover-foreground: #f5ece0;
+  --primary: #e6d194;
+  --primary-foreground: #3d0c20;
+  --secondary: #3a2229;
+  --secondary-foreground: #f5ece0;
+  --muted: #3a2229;
+  --muted-foreground: #b9a99f;
+  --accent: #3a2229;
+  --accent-foreground: #f5ece0;
   --destructive: oklch(0.704 0.191 22.216);
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --ring: #a57f2c;
+  --chart-1: #e6d194;
+  --chart-2: #d4698b;
+  --chart-3: #a57f2c;
+  --chart-4: #9b2247;
+  --chart-5: #3f8a76;
+  --sidebar: #231619;
+  --sidebar-foreground: #f5ece0;
+  --sidebar-primary: #e6d194;
+  --sidebar-primary-foreground: #3d0c20;
+  --sidebar-accent: #3a2229;
+  --sidebar-accent-foreground: #f5ece0;
   --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --sidebar-ring: #a57f2c;
 }
 
 @layer base {
@@ -129,40 +133,39 @@
   }
 }
 /*
- * Dashboard data-viz tokens. State colors are an ORDINAL blue ramp (progress) plus orange for the
- * "returned" exception and a neutral gray for "not started". Validated with the dataviz skill:
- * ordinal ramp passes in both modes, orange-vs-neighbours CVD dE >= 9.8, normal-vision >= 16.7.
+ * Dashboard data-viz tokens. State colors are an ORDINAL wine ramp (progress) plus brand gold for the
+ * "returned" exception and a neutral gray for "not started". Re-pointed to the PDF palette; CVD check not re-run.
  * Dark mode flips the ramp (further along = lighter) and follows the app's `.dark` class.
  */
 :root {
-  --viz-surface: #fcfcfb;
-  --viz-ink: #0b0b0b;
-  --viz-ink-2: #52514e;
-  --viz-muted: #898781;
-  --viz-grid: #e1e0d9;
-  --viz-baseline: #c3c2b7;
-  --viz-meter-fill: #2a78d6;
-  --viz-meter-track: #cde2fb;
-  --state-approved: #184f95;
-  --state-submitted: #3987e5;
-  --state-draft: #86b6ef;
-  --state-returned: #eb6834;
-  --state-notstarted: #898781;
+  --viz-surface: #fffdf9;
+  --viz-ink: #2b2b2b;
+  --viz-ink-2: #5a524d;
+  --viz-muted: #8a817a;
+  --viz-grid: #eadfce;
+  --viz-baseline: #cdbfa9;
+  --viz-meter-fill: #9b2247;
+  --viz-meter-track: #f0d3dd;
+  --state-approved: #611232;
+  --state-submitted: #b8456b;
+  --state-draft: #e8b3c4;
+  --state-returned: #a57f2c;
+  --state-notstarted: #8a817a;
 }
 .dark {
-  --viz-surface: #1a1a19;
+  --viz-surface: #1c1416;
   --viz-ink: #ffffff;
-  --viz-ink-2: #c3c2b7;
-  --viz-muted: #898781;
-  --viz-grid: #2c2c2a;
-  --viz-baseline: #383835;
-  --viz-meter-fill: #3987e5;
-  --viz-meter-track: #0d366b;
-  --state-approved: #86b6ef;
-  --state-submitted: #3987e5;
-  --state-draft: #184f95;
-  --state-returned: #d95926;
-  --state-notstarted: #898781;
+  --viz-ink-2: #d9cfc4;
+  --viz-muted: #9a8f88;
+  --viz-grid: #34262b;
+  --viz-baseline: #4a383f;
+  --viz-meter-fill: #d4698b;
+  --viz-meter-track: #4a1a2e;
+  --state-approved: #e8b3c4;
+  --state-submitted: #c25a7c;
+  --state-draft: #7a2147;
+  --state-returned: #d9a441;
+  --state-notstarted: #8a817a;
 }
 
 /* Leaflet circle markers: CSS beats the SVG presentation attributes Leaflet sets, so the map shares the tokens. */

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
+  BarChart3,
   Building2,
   CalendarRange,
   ChevronsUpDown,
@@ -52,6 +53,7 @@ const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
     items: [
       { title: "Inicio", href: "/", icon: Home },
       { title: "Tablero", href: "/dashboard", icon: LayoutDashboard, roles: ["ADMIN", "COORDINADOR", "VISOR"] },
+      { title: "Reportes", href: "/reports", icon: BarChart3, roles: ["ADMIN", "COORDINADOR", "VISOR"] },
       { title: "Mis unidades", href: "/campo", icon: ClipboardList, roles: ["ADMIN", "ENCUESTADOR"] },
       { title: "Unidades", href: "/units", icon: Building2, action: "unit:assign" },
       { title: "Revisión", href: "/review", icon: ClipboardCheck, action: "submission:review" },

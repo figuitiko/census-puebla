@@ -31,13 +31,15 @@ type Props = {
   minPhotos: number;
   maxPhotos: number;
   disabled: boolean;
+  /** Hide the title row when the parent already renders its own heading and counter. */
+  hideHeader?: boolean;
   /** Saves the draft so a submission (and its upload prefix) exists. Returns its id, or null on failure. */
   ensureSaved: () => Promise<string | null>;
   onAdd: (id: string) => void;
   onRemove: (id: string) => void;
 };
 
-export function Photos({ unitId, submissionId, photos, minPhotos, maxPhotos, disabled, ensureSaved, onAdd, onRemove }: Props) {
+export function Photos({ unitId, submissionId, photos, minPhotos, maxPhotos, disabled, hideHeader, ensureSaved, onAdd, onRemove }: Props) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [progress, setProgress] = useState<{ done: number; total: number; percent: number } | null>(null);
   const uploading = progress !== null;
@@ -116,12 +118,14 @@ export function Photos({ unitId, submissionId, photos, minPhotos, maxPhotos, dis
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex items-center justify-between gap-2">
-        <p className="text-sm font-medium">25. Evidencia fotográfica</p>
-        <Badge variant={enough ? "default" : "secondary"}>
-          {photos.length}/{minPhotos}
-        </Badge>
-      </div>
+      {!hideHeader && (
+        <div className="flex items-center justify-between gap-2">
+          <p className="text-sm font-medium">25. Evidencia fotográfica</p>
+          <Badge variant={enough ? "default" : "secondary"}>
+            {photos.length}/{minPhotos}
+          </Badge>
+        </div>
+      )}
       <p className="text-xs text-muted-foreground">
         Se requieren al menos {minPhotos} fotos georreferenciadas (máximo {maxPhotos}). Imágenes de hasta {MAX_EVIDENCE_MB} MB.
       </p>

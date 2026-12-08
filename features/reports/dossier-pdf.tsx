@@ -316,7 +316,7 @@ function SectionView({ section }: { section: Section }) {
  * Unit dossier: the cedula (same layout/palette as the municipality's reference), review status and photos.
  * Location is coordinates + an OpenStreetMap link (the plan's fallback while no static-map provider is chosen).
  */
-export function DossierPdf({ dossier, minPhotos }: { dossier: Dossier; minPhotos: number }) {
+export function DossierPdf({ dossier }: { dossier: Dossier }) {
   const { capture, history, photos } = dossier;
   const started = capture.submissionId !== null;
   const state = started ? capture.status : "NOT_STARTED";
@@ -387,7 +387,7 @@ export function DossierPdf({ dossier, minPhotos }: { dossier: Dossier; minPhotos
           )}
         </View>
 
-        <Band title={`25. Evidencia fotográfica (${photos.length} de ${minPhotos} requeridas)`} />
+        <Band title="25. Evidencia fotográfica" />
         {photos.length === 0 ? (
           <View style={styles.table}>
             <Text style={styles.note}>Sin fotografías confirmadas.</Text>

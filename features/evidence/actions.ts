@@ -1,7 +1,7 @@
 "use server";
 
 import { del, head } from "@vercel/blob";
-import { authorizeEdit } from "@/features/census/authorize";
+import { authorizeEvidence } from "@/features/census/authorize";
 import { EVIDENCE_TYPES, isEvidencePathname, MAX_EVIDENCE_BYTES, MAX_EVIDENCE_MB } from "@/lib/blob";
 import { getMaxPhotos } from "@/lib/campaign-rules";
 import { prisma } from "@/lib/prisma";
@@ -14,7 +14,7 @@ export type EvidenceResult = { ok: true; id: string } | { ok: false; error: stri
  * Idempotent: confirming the same pathname twice returns the same row.
  */
 export async function confirmEvidence(unitId: string, pathname: string): Promise<EvidenceResult> {
-  const auth = await authorizeEdit(unitId);
+  const auth = await authorizeEvidence(unitId);
   if (!auth.ok) return auth;
 
   const submission = auth.unit.submission;
@@ -57,7 +57,7 @@ export async function confirmEvidence(unitId: string, pathname: string): Promise
 
 /** Same lock as editing the cedula: once submitted, photos are frozen until it is returned. */
 export async function deleteEvidence(unitId: string, evidenceId: string): Promise<EvidenceResult> {
-  const auth = await authorizeEdit(unitId);
+  const auth = await authorizeEvidence(unitId);
   if (!auth.ok) return auth;
   if (!auth.unit.submission) return { ok: false, error: "Foto no encontrada" };
 

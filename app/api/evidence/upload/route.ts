@@ -1,5 +1,5 @@
 import { handleUpload, type HandleUploadBody } from "@vercel/blob/client";
-import { authorizeEdit } from "@/features/census/authorize";
+import { authorizeEvidence } from "@/features/census/authorize";
 import { assertBlobStore } from "@/lib/blob-health";
 import { EVIDENCE_TYPES, isEvidencePathname, MAX_EVIDENCE_BYTES } from "@/lib/blob";
 import { getMaxPhotos } from "@/lib/campaign-rules";
@@ -26,7 +26,7 @@ export async function POST(request: Request) {
       body,
       request,
       onBeforeGenerateToken: async (pathname, clientPayload) => {
-        const auth = await authorizeEdit(unitIdFrom(clientPayload));
+        const auth = await authorizeEvidence(unitIdFrom(clientPayload));
         if (!auth.ok) throw new Error(auth.error);
         await assertBlobStore();
 

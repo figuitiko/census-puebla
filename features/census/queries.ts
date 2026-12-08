@@ -1,6 +1,7 @@
 import { getCampaign } from "@/lib/campaign";
 import { getMaxPhotos, getMinPhotos } from "@/lib/campaign-rules";
 import type { SessionUser } from "@/lib/dal";
+import { capitalizeName } from "@/lib/format";
 import type { SubmissionStatus } from "@/lib/generated/prisma/enums";
 import { prisma } from "@/lib/prisma";
 import { EMPTY_VALUES, PRIVATE_UNIT_TYPES, type CedulaValues } from "./schema";
@@ -115,7 +116,7 @@ export async function getCapture(unitId: string): Promise<CaptureData | null> {
     version: s?.version ?? null,
     visitedAt: s?.visitedAt ?? null,
     submittedAt: s?.submittedAt ?? null,
-    authorName: s?.author.name ?? null,
+    authorName: s ? capitalizeName(s.author.name) : null,
     latestReview: s?.reviews[0]
       ? {
           decision: s.reviews[0].decision,

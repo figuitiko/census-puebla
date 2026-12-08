@@ -7,6 +7,7 @@ import { getCapture } from "@/features/census/queries";
 import { EvidenceGrid } from "@/features/evidence/components/evidence-grid";
 import { CedulaSummary } from "@/features/review/components/cedula-summary";
 import { ReviewForm } from "@/features/review/components/review-form";
+import { ReviewPhotos } from "@/features/review/components/review-photos";
 import { ReviewHistory } from "@/features/review/components/review-history";
 import { getReviewHistory } from "@/features/review/queries";
 import { STATUS_LABELS } from "@/lib/catalogs";
@@ -74,7 +75,17 @@ export default async function ReviewDetailPage(props: PageProps<"/review/[unitId
             </Badge>
           </div>
         </div>
-        <EvidenceGrid photos={capture.evidence} />
+        {capture.status === "SUBMITTED" ? (
+          <ReviewPhotos
+            unitId={capture.unitId}
+            submissionId={capture.submissionId}
+            photos={capture.evidence}
+            minPhotos={capture.minPhotos}
+            maxPhotos={capture.maxPhotos}
+          />
+        ) : (
+          <EvidenceGrid photos={capture.evidence} />
+        )}
       </section>
 
       {history.length > 0 && (

@@ -25,7 +25,7 @@ export function UnitAssignment({ unitId, assigneeId, plannedDate, encuestadores 
   const [pending, startTransition] = useTransition();
 
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex flex-wrap items-center gap-2">
       <Select
         value={assigneeId ?? UNASSIGNED}
         disabled={pending}
@@ -33,7 +33,7 @@ export function UnitAssignment({ unitId, assigneeId, plannedDate, encuestadores 
           startTransition(async () => notify(await assignUnit(unitId, next === UNASSIGNED ? null : next)))
         }
       >
-        <SelectTrigger className="w-44">
+        <SelectTrigger className="w-40">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
@@ -47,7 +47,7 @@ export function UnitAssignment({ unitId, assigneeId, plannedDate, encuestadores 
       </Select>
       <Input
         type="date"
-        className="w-40"
+        className="w-36"
         defaultValue={plannedDate}
         disabled={pending}
         onChange={(event) => {

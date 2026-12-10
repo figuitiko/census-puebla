@@ -52,6 +52,38 @@ export async function createUnit(_prev: ActionState, formData: FormData): Promis
   return { ok: true };
 }
 
+/** Edits the complex data. The folio is not editable: reports, PDFs and file names already reference it. */
+export async function updateUnit(unitId: string, _prev: ActionState, formData: FormData): Promise<ActionState> {
+  await requireCan("admin:manage");
+
+  const name = String(formData.get("name") ?? "").trim();
+  if (!name) return { ok: false, error: "El nombre es obligatorio" };
+
+  const unit = await prisma.campaignUnit.findUnique({ where: { id: unitId }, select: { complexId: true } });
+  if (!unit) return { ok: false, error: "La unidad ya no existe" };
+
+  try {
+    await prisma.$transaction([
+      prisma.housingComplex.update({
+        where: { id: unit.complexId },
+        data: {
+          name,
+          address: optional(formData.get("address")),
+          juntaAuxiliar: optional(formData.get("juntaAuxiliar")),
+          colonia: optional(formData.get("colonia")),
+        },
+      }),
+      prisma.campaignUnit.update({ where: { id: unitId }, data: { inScope: formData.get("inScope") === "on" } }),
+    ]);
+  } catch (error) {
+    console.error("updateUnit failed", error);
+    return { ok: false, error: "No se pudo guardar, intentá de nuevo" };
+  }
+
+  revalidatePath("/units");
+  return { ok: true };
+}
+
 /** `assigneeId = null` clears the assignment. */
 export async function assignUnit(unitId: string, assigneeId: string | null): Promise<ActionState> {
   await requireCan("unit:assign");

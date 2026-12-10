@@ -4,12 +4,22 @@ import { prisma } from "@/lib/prisma";
 const QUEUE_LIMIT = 200;
 
 /** Everything past DRAFT, pending first (oldest submission first), then reviewed. */
-export async function listReviewQueue() {
+export async function countPendingReviews() {
+  const campaign = await getCampaign();
+  if (!campaign) return 0;
+  return prisma.campaignUnit.count({ where: { campaignId: campaign.id, submission: { status: "SUBMITTED" } } });
+}
+
+export async function listReviewQueue(q = "") {
   const campaign = await getCampaign();
   if (!campaign) return [];
 
   const rows = await prisma.campaignUnit.findMany({
-    where: { campaignId: campaign.id, submission: { status: { not: "DRAFT" } } },
+    where: {
+      campaignId: campaign.id,
+      submission: { status: { not: "DRAFT" } },
+      ...(q && { complex: { name: { contains: q, mode: "insensitive" } } }),
+    },
     select: {
       id: true,
       folio: true,

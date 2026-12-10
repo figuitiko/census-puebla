@@ -1,26 +1,34 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { ListSearch, PaginationNav } from "@/components/list-controls";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { listCaptureUnits } from "@/features/census/queries";
 import { STATUS_LABELS } from "@/lib/catalogs";
 import { requireUser } from "@/lib/dal";
+import { parseQuery } from "@/lib/pagination";
 
-export default async function CampoPage() {
+export default async function CampoPage({ searchParams }: PageProps<"/campo">) {
   const user = await requireUser();
   if (user.role !== "ADMIN" && user.role !== "ENCUESTADOR") redirect("/");
 
-  const units = await listCaptureUnits(user);
+  const params = await searchParams;
+  const q = parseQuery(params.q);
+  const { units, total, page, pageCount } = await listCaptureUnits(user, { q, page: params.page });
 
   return (
     <div className="mx-auto flex w-full max-w-xl flex-col gap-4 p-4">
       <header>
         <h1 className="text-2xl font-semibold">Mis unidades</h1>
-        <p className="text-sm text-muted-foreground">{units.length} asignadas</p>
+        <p className="text-sm text-muted-foreground">{total} {q ? "resultados" : "asignadas"}</p>
       </header>
 
+      <ListSearch action="/campo" q={q} placeholder="Buscar por conjunto…" />
+
       {units.length === 0 ? (
-        <p className="text-sm text-muted-foreground">Todavía no tenés unidades asignadas.</p>
+        <p className="text-sm text-muted-foreground">
+          {q ? `Sin resultados para “${q}”` : "Todavía no tenés unidades asignadas."}
+        </p>
       ) : (
         <ul className="flex flex-col gap-3">
           {units.map((unit) => {
@@ -49,6 +57,8 @@ export default async function CampoPage() {
           })}
         </ul>
       )}
+
+      <PaginationNav basePath="/campo" q={q} page={page} pageCount={pageCount} />
     </div>
   );
 }

@@ -3,6 +3,7 @@ import { getMaxPhotos, getMinPhotos } from "@/lib/campaign-rules";
 import type { SessionUser } from "@/lib/dal";
 import { capitalizeName } from "@/lib/format";
 import type { SubmissionStatus } from "@/lib/generated/prisma/enums";
+import { paginate } from "@/lib/pagination";
 import { prisma } from "@/lib/prisma";
 import { EMPTY_VALUES, PRIVATE_UNIT_TYPES, type CedulaValues } from "./schema";
 
@@ -11,15 +12,20 @@ export function canOpenUnit(user: SessionUser, unit: { assignedToId: string | nu
   return user.role === "ADMIN" || (user.role === "ENCUESTADOR" && unit.assignedToId === user.id);
 }
 
-export async function listCaptureUnits(user: SessionUser) {
+export async function listCaptureUnits(user: SessionUser, query: { q: string; page: string | string[] | undefined }) {
   const campaign = await getCampaign();
-  if (!campaign) return [];
+  if (!campaign) return { units: [], total: 0, page: 1, pageCount: 1 };
 
-  return prisma.campaignUnit.findMany({
-    where: {
-      campaignId: campaign.id,
-      ...(user.role === "ENCUESTADOR" ? { assignedToId: user.id } : {}),
-    },
+  const where = {
+    campaignId: campaign.id,
+    ...(user.role === "ENCUESTADOR" ? { assignedToId: user.id } : {}),
+    ...(query.q && { complex: { name: { contains: query.q, mode: "insensitive" as const } } }),
+  };
+  const total = await prisma.campaignUnit.count({ where });
+  const { page, pageCount, skip, take } = paginate(query.page, total);
+
+  const units = await prisma.campaignUnit.findMany({
+    where,
     select: {
       id: true,
       folio: true,
@@ -28,7 +34,10 @@ export async function listCaptureUnits(user: SessionUser) {
       submission: { select: { status: true } },
     },
     orderBy: { folio: "asc" },
+    skip,
+    take,
   });
+  return { units, total, page, pageCount };
 }
 
 export type CaptureData = {

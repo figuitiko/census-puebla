@@ -4,8 +4,8 @@ import { can } from "@/lib/permissions";
 import { requireCan } from "@/lib/dal";
 import { prisma } from "@/lib/prisma";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { ListSearch, PaginationNav } from "@/components/list-controls";
+import { paginate, parseQuery } from "@/lib/pagination";
 import {
   Table,
   TableBody,
@@ -17,8 +17,6 @@ import {
 import { CreateUnitDialog } from "./create-unit-dialog";
 import { EditUnitDialog } from "./edit-unit-dialog";
 import { UnitAssignment } from "./unit-assignment";
-
-const PAGE_SIZE = 10;
 
 export default async function UnitsPage({ searchParams }: PageProps<"/units">) {
   const user = await requireCan("unit:assign");
@@ -41,32 +39,22 @@ export default async function UnitsPage({ searchParams }: PageProps<"/units">) {
   }
 
   const params = await searchParams;
-  const q = (typeof params.q === "string" ? params.q : "").trim().slice(0, 100);
+  const q = parseQuery(params.q);
   const where = {
     campaignId: campaign.id,
     ...(q && { complex: { name: { contains: q, mode: "insensitive" as const } } }),
   };
-  const href = (target: number) => {
-    const query = new URLSearchParams();
-    if (q) query.set("q", q);
-    if (target > 1) query.set("page", String(target));
-    const text = query.toString();
-    return text ? `/units?${text}` : "/units";
-  };
 
   const total = await prisma.campaignUnit.count({ where });
-  const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
-  const raw = Number(params.page);
-  // Whitelist the URL input: junk or out-of-range falls back to a valid page instead of an empty table.
-  const page = Number.isInteger(raw) ? Math.min(Math.max(raw, 1), pageCount) : 1;
+  const { page, pageCount, skip, take } = paginate(params.page, total);
 
   const [units, encuestadores] = await Promise.all([
     prisma.campaignUnit.findMany({
       where,
       include: { complex: true },
       orderBy: { folio: "asc" },
-      skip: (page - 1) * PAGE_SIZE,
-      take: PAGE_SIZE,
+      skip,
+      take,
     }),
     prisma.user.findMany({
       where: { role: "ENCUESTADOR", active: true },
@@ -89,19 +77,7 @@ export default async function UnitsPage({ searchParams }: PageProps<"/units">) {
         {canEdit && <CreateUnitDialog />}
       </header>
 
-      {/* Plain GET form: no client JS, the query lives in the URL (shareable, back button works). Omitting
-          `page` resets to page 1 on every new search. */}
-      <form action="/units" className="flex gap-2">
-        <Input name="q" defaultValue={q} placeholder="Buscar por conjunto…" aria-label="Buscar por conjunto" className="max-w-sm" />
-        <Button type="submit" variant="secondary">
-          Buscar
-        </Button>
-        {q && (
-          <Button asChild variant="ghost">
-            <Link href="/units">Limpiar</Link>
-          </Button>
-        )}
-      </form>
+      <ListSearch action="/units" q={q} placeholder="Buscar por conjunto…" />
 
       <Table>
         <TableHeader>
@@ -162,25 +138,7 @@ export default async function UnitsPage({ searchParams }: PageProps<"/units">) {
         </TableBody>
       </Table>
 
-      {pageCount > 1 && (
-        <nav aria-label="Paginación" className="flex items-center justify-between">
-          <p className="text-sm text-muted-foreground">
-            Página {page} de {pageCount}
-          </p>
-          <div className="flex gap-2">
-            <Button asChild variant="outline" size="sm">
-              <Link href={href(page - 1)} aria-disabled={page <= 1} className={page <= 1 ? "pointer-events-none opacity-50" : ""}>
-                Anterior
-              </Link>
-            </Button>
-            <Button asChild variant="outline" size="sm">
-              <Link href={href(page + 1)} aria-disabled={page >= pageCount} className={page >= pageCount ? "pointer-events-none opacity-50" : ""}>
-                Siguiente
-              </Link>
-            </Button>
-          </div>
-        </nav>
-      )}
+      <PaginationNav basePath="/units" q={q} page={page} pageCount={pageCount} />
     </div>
   );
 }

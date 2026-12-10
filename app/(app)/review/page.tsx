@@ -1,15 +1,21 @@
 import Link from "next/link";
+import { ListSearch, PaginationNav } from "@/components/list-controls";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { listReviewQueue } from "@/features/review/queries";
+import { countPendingReviews, listReviewQueue } from "@/features/review/queries";
 import { STATUS_LABELS } from "@/lib/catalogs";
 import { requireCan } from "@/lib/dal";
 import { capitalizeName } from "@/lib/format";
+import { paginate, parseQuery } from "@/lib/pagination";
 
-export default async function ReviewPage() {
+export default async function ReviewPage({ searchParams }: PageProps<"/review">) {
   await requireCan("submission:review");
-  const queue = await listReviewQueue();
-  const pending = queue.filter((row) => row.submission.status === "SUBMITTED").length;
+  const params = await searchParams;
+  const q = parseQuery(params.q);
+  // The queue is capped (QUEUE_LIMIT) and sorted in memory by status rank, so it is sliced here, not in SQL.
+  const [fullQueue, pending] = await Promise.all([listReviewQueue(q), countPendingReviews()]);
+  const { page, pageCount, skip, take } = paginate(params.page, fullQueue.length);
+  const queue = fullQueue.slice(skip, skip + take);
 
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 p-6">
@@ -18,8 +24,12 @@ export default async function ReviewPage() {
         <p className="text-sm text-muted-foreground">{pending} pendientes de revisar</p>
       </header>
 
+      <ListSearch action="/review" q={q} placeholder="Buscar por conjunto…" />
+
       {queue.length === 0 ? (
-        <p className="text-sm text-muted-foreground">Todavía no hay cédulas enviadas.</p>
+        <p className="text-sm text-muted-foreground">
+          {q ? `Sin resultados para “${q}”` : "Todavía no hay cédulas enviadas."}
+        </p>
       ) : (
         <Table>
           <TableHeader>
@@ -54,6 +64,8 @@ export default async function ReviewPage() {
           </TableBody>
         </Table>
       )}
+
+      <PaginationNav basePath="/review" q={q} page={page} pageCount={pageCount} />
     </div>
   );
 }

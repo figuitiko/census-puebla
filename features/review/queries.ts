@@ -10,14 +10,17 @@ export async function countPendingReviews() {
   return prisma.campaignUnit.count({ where: { campaignId: campaign.id, submission: { status: "SUBMITTED" } } });
 }
 
-export async function listReviewQueue(q = "") {
+export const REVIEW_STATUSES = ["SUBMITTED", "RETURNED", "APPROVED"] as const;
+export type ReviewStatus = (typeof REVIEW_STATUSES)[number];
+
+export async function listReviewQueue(q = "", status?: ReviewStatus) {
   const campaign = await getCampaign();
   if (!campaign) return [];
 
   const rows = await prisma.campaignUnit.findMany({
     where: {
       campaignId: campaign.id,
-      submission: { status: { not: "DRAFT" } },
+      submission: { status: status ?? { not: "DRAFT" } },
       ...(q && { complex: { name: { contains: q, mode: "insensitive" } } }),
     },
     select: {

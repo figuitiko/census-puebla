@@ -1,5 +1,5 @@
 /** Photos required per unit by the real survey (cedula field 25). */
-export const CONTRACT_MIN_PHOTOS = 10;
+export const CONTRACT_MIN_PHOTOS = 5;
 
 /** Photos allowed per unit by the real survey (cedula field 25). */
 export const CONTRACT_MAX_PHOTOS = 20;

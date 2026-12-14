@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { ExportAllPdfs } from "@/features/reports/components/export-all-pdfs";
 import { DashboardShell } from "@/features/dashboard/components/dashboard-shell";
 import { RegistryTable } from "@/features/dashboard/components/registry-table";
 import { StatTile, formatPercent } from "@/features/dashboard/components/stat-tile";
@@ -114,11 +115,15 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
           <CardHeader className="flex flex-row items-center justify-between gap-3">
             <CardTitle className="text-base">Registro</CardTitle>
             {/* Same filters as the page, so the file matches what is on screen. */}
-            <Button asChild variant="outline" size="sm">
-              <a href={`/api/reports/registry${exportQuery}`} download>
-                <Download /> Exportar XLSX
-              </a>
-            </Button>
+            <div className="flex items-center gap-2">
+              {/* Only started cedulas have a dossier worth exporting; same filters as the table. */}
+              <ExportAllPdfs units={rows.filter((row) => row.state !== "NOT_STARTED").map(({ id, folio }) => ({ id, folio }))} />
+              <Button asChild variant="outline" size="sm">
+                <a href={`/api/reports/registry${exportQuery}`} download>
+                  <Download /> Exportar XLSX
+                </a>
+              </Button>
+            </div>
           </CardHeader>
           <CardContent>
             <RegistryTable rows={rows} minPhotos={minPhotos} />

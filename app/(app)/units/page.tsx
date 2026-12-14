@@ -63,7 +63,7 @@ export default async function UnitsPage({ searchParams }: PageProps<"/units">) {
     }),
   ]);
 
-  const canEdit = can(user, "admin:manage");
+  const canCreate = can(user, "admin:manage");
 
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 p-6">
@@ -74,7 +74,7 @@ export default async function UnitsPage({ searchParams }: PageProps<"/units">) {
             {campaign.name} · {total} {q ? "resultados" : "unidades"}
           </p>
         </div>
-        {canEdit && <CreateUnitDialog />}
+        {canCreate && <CreateUnitDialog />}
       </header>
 
       <ListSearch action="/units" q={q} placeholder="Buscar por conjunto…" />
@@ -85,13 +85,13 @@ export default async function UnitsPage({ searchParams }: PageProps<"/units">) {
             <TableHead>Folio</TableHead>
             <TableHead>Conjunto</TableHead>
             <TableHead>Asignación y fecha</TableHead>
-            {canEdit && <TableHead className="w-12" />}
+            <TableHead className="w-12" />
           </TableRow>
         </TableHeader>
         <TableBody>
           {units.length === 0 && (
             <TableRow>
-              <TableCell colSpan={canEdit ? 4 : 3} className="py-8 text-center text-muted-foreground">
+              <TableCell colSpan={4} className="py-8 text-center text-muted-foreground">
                 {q ? `Sin resultados para “${q}”` : "Todavía no hay unidades"}
               </TableCell>
             </TableRow>
@@ -118,21 +118,19 @@ export default async function UnitsPage({ searchParams }: PageProps<"/units">) {
                   encuestadores={encuestadores}
                 />
               </TableCell>
-              {canEdit && (
-                <TableCell>
-                  <EditUnitDialog
-                    unitId={unit.id}
-                    folio={unit.folio}
-                    inScope={unit.inScope}
-                    complex={{
-                      name: unit.complex.name,
-                      address: unit.complex.address,
-                      juntaAuxiliar: unit.complex.juntaAuxiliar,
-                      colonia: unit.complex.colonia,
-                    }}
-                  />
-                </TableCell>
-              )}
+              <TableCell>
+                <EditUnitDialog
+                  unitId={unit.id}
+                  folio={unit.folio}
+                  inScope={unit.inScope}
+                  complex={{
+                    name: unit.complex.name,
+                    address: unit.complex.address,
+                    juntaAuxiliar: unit.complex.juntaAuxiliar,
+                    colonia: unit.complex.colonia,
+                  }}
+                />
+              </TableCell>
             </TableRow>
           ))}
         </TableBody>

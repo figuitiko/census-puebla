@@ -7,7 +7,7 @@ import { countPendingReviews, listReviewQueue, REVIEW_STATUSES } from "@/feature
 import { STATUS_LABELS } from "@/lib/catalogs";
 import { requireCan } from "@/lib/dal";
 import { capitalizeName } from "@/lib/format";
-import { paginate, parseQuery } from "@/lib/pagination";
+import { parseQuery } from "@/lib/pagination";
 
 export default async function ReviewPage({ searchParams }: PageProps<"/review">) {
   await requireCan("submission:review");
@@ -15,10 +15,10 @@ export default async function ReviewPage({ searchParams }: PageProps<"/review">)
   const q = parseQuery(params.q);
   // Whitelist the URL input: anything unknown means "all".
   const status = REVIEW_STATUSES.find((value) => value === params.status);
-  // The queue is capped (QUEUE_LIMIT) and sorted in memory by status rank, so it is sliced here, not in SQL.
-  const [fullQueue, pending] = await Promise.all([listReviewQueue(q, status), countPendingReviews()]);
-  const { page, pageCount, skip, take } = paginate(params.page, fullQueue.length);
-  const queue = fullQueue.slice(skip, skip + take);
+  const [{ rows: queue, page, pageCount }, pending] = await Promise.all([
+    listReviewQueue({ q, status, page: params.page }),
+    countPendingReviews(),
+  ]);
 
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 p-6">

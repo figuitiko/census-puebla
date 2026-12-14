@@ -54,7 +54,7 @@ export async function createUnit(_prev: ActionState, formData: FormData): Promis
 
 /** Edits the complex data. The folio is not editable: reports, PDFs and file names already reference it. */
 export async function updateUnit(unitId: string, _prev: ActionState, formData: FormData): Promise<ActionState> {
-  await requireCan("admin:manage");
+  await requireCan("unit:assign"); // ADMIN and COORDINADOR (reviewers); creating units stays admin-only
 
   const name = String(formData.get("name") ?? "").trim();
   if (!name) return { ok: false, error: "El nombre es obligatorio" };

@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { getCapture } from "@/features/census/queries";
 import { EvidenceGrid } from "@/features/evidence/components/evidence-grid";
+import { CedulaEditor } from "@/features/review/components/cedula-editor";
 import { CedulaSummary } from "@/features/review/components/cedula-summary";
 import { ReviewForm } from "@/features/review/components/review-form";
 import { ReviewPhotos } from "@/features/review/components/review-photos";
@@ -52,12 +53,30 @@ export default async function ReviewDetailPage(props: PageProps<"/review/[unitId
         </p>
       )}
 
-      <CedulaSummary
-        values={capture.values}
-        folio={capture.folio}
-        responsible={capture.authorName ?? "—"}
-        visitedAt={capture.visitedAt}
-      />
+      {(() => {
+        const summary = (
+          <CedulaSummary
+            values={capture.values}
+            folio={capture.folio}
+            responsible={capture.authorName ?? "—"}
+            visitedAt={capture.visitedAt}
+          />
+        );
+        // Corrections only while the cedula waits for review, like the photos.
+        return capture.status === "SUBMITTED" ? (
+          <CedulaEditor
+            unitId={capture.unitId}
+            version={capture.version}
+            initialValues={capture.values}
+            folio={capture.folio}
+            visitedAt={capture.visitedAt?.toISOString() ?? null}
+            responsible={capture.authorName ?? "—"}
+            summary={summary}
+          />
+        ) : (
+          summary
+        );
+      })()}
 
       <section className="flex flex-col gap-3">
         <div className="flex items-center justify-between">

@@ -209,7 +209,8 @@ model CampaignUnit {
   id           String    @id @default(cuid())
   campaignId   String
   complexId    String
-  folio        String // field 1, unique per campaign
+  folio        String // field 1, unique per campaign, consecutive (UH-001...)
+  legacyFolio  String? // folio before the consecutive renumbering = the municipality list NÚMERO, kept for traceability
   inScope      Boolean   @default(true) // false = discovered during fieldwork
   assignedToId String?
   plannedDate  DateTime? @db.Date

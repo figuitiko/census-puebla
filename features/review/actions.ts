@@ -3,6 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { getUser } from "@/lib/dal";
 import { can } from "@/lib/permissions";
+import { CONFLICT as EDIT_CONFLICT, isConflict, persistCedula } from "@/features/census/persist";
+import { cedulaSchema, normalize, submitIssues } from "@/features/census/schema";
 import { prisma } from "@/lib/prisma";
 
 export type ReviewResult = { ok: true } | { ok: false; error: string };
@@ -61,5 +63,42 @@ export async function reviewCedula(
 
   revalidatePath("/review");
   revalidatePath("/campo");
+  return { ok: true };
+}
+
+/**
+ * A reviewer corrects the ANSWERS of a cedula that is waiting for review (the author and status do not change).
+ * Same validation as a submit: a SUBMITTED cedula must stay complete, so a correction cannot blank a required
+ * answer. Photos are corrected separately (authorizeEvidence). Guarded by `version`.
+ */
+export async function correctCedula(unitId: string, expectedVersion: number, input: unknown): Promise<ReviewResult> {
+  const user = await getUser();
+  if (!user) return { ok: false, error: "Tu sesión venció, volvé a iniciar sesión" };
+  if (!can(user, "submission:review")) return { ok: false, error: "No tenés permiso para corregir" };
+
+  const unit = await prisma.campaignUnit.findUnique({
+    where: { id: unitId },
+    select: { id: true, complexId: true, assignedToId: true, submission: { select: { id: true, status: true, version: true } } },
+  });
+  if (!unit?.submission) return { ok: false, error: "Cédula no encontrada" };
+  if (unit.submission.status !== "SUBMITTED") return { ok: false, error: "Solo se corrigen cédulas pendientes de revisión" };
+  if (unit.submission.version !== expectedVersion) return { ok: false, error: EDIT_CONFLICT };
+
+  const parsed = cedulaSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Datos inválidos" };
+  const values = normalize(parsed.data);
+
+  const issues = submitIssues(values);
+  if (issues.length > 0) return { ok: false, error: issues[0].message };
+
+  try {
+    await persistCedula({ ...unit, submission: unit.submission }, user.id, values);
+  } catch (error) {
+    if (isConflict(error)) return { ok: false, error: EDIT_CONFLICT };
+    throw error;
+  }
+
+  revalidatePath(`/review/${unitId}`);
+  revalidatePath("/review");
   return { ok: true };
 }

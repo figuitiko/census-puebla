@@ -1,9 +1,7 @@
 import { getCampaign } from "@/lib/campaign";
+import { paginate } from "@/lib/pagination";
 import { prisma } from "@/lib/prisma";
 
-const QUEUE_LIMIT = 200;
-
-/** Everything past DRAFT, pending first (oldest submission first), then reviewed. */
 export async function countPendingReviews() {
   const campaign = await getCampaign();
   if (!campaign) return 0;
@@ -13,16 +11,24 @@ export async function countPendingReviews() {
 export const REVIEW_STATUSES = ["SUBMITTED", "RETURNED", "APPROVED"] as const;
 export type ReviewStatus = (typeof REVIEW_STATUSES)[number];
 
-export async function listReviewQueue(q = "", status?: ReviewStatus) {
+/**
+ * Everything past DRAFT, ordered by folio (zero-padded, so the text order is the numeric order) and paginated
+ * in SQL. The estado filter is how a reviewer isolates what is pending.
+ */
+export async function listReviewQueue(query: { q: string; status?: ReviewStatus; page: string | string[] | undefined }) {
   const campaign = await getCampaign();
-  if (!campaign) return [];
+  if (!campaign) return { rows: [], total: 0, page: 1, pageCount: 1 };
 
-  const rows = await prisma.campaignUnit.findMany({
-    where: {
-      campaignId: campaign.id,
-      submission: { status: status ?? { not: "DRAFT" } },
-      ...(q && { complex: { name: { contains: q, mode: "insensitive" } } }),
-    },
+  const where = {
+    campaignId: campaign.id,
+    submission: { status: query.status ?? { not: "DRAFT" as const } },
+    ...(query.q && { complex: { name: { contains: query.q, mode: "insensitive" as const } } }),
+  };
+  const total = await prisma.campaignUnit.count({ where });
+  const { page, pageCount, skip, take } = paginate(query.page, total);
+
+  const found = await prisma.campaignUnit.findMany({
+    where,
     select: {
       id: true,
       folio: true,
@@ -36,17 +42,13 @@ export async function listReviewQueue(q = "", status?: ReviewStatus) {
         },
       },
     },
-    take: QUEUE_LIMIT,
+    orderBy: { folio: "asc" },
+    skip,
+    take,
   });
 
-  const rank = { SUBMITTED: 0, RETURNED: 1, APPROVED: 2, DRAFT: 3 } as const;
-  return rows
-    .flatMap((row) => (row.submission ? [{ ...row, submission: row.submission }] : []))
-    .sort((a, b) => {
-      const byStatus = rank[a.submission.status] - rank[b.submission.status];
-      if (byStatus !== 0) return byStatus;
-      return (a.submission.submittedAt?.getTime() ?? 0) - (b.submission.submittedAt?.getTime() ?? 0);
-    });
+  const rows = found.flatMap((row) => (row.submission ? [{ ...row, submission: row.submission }] : []));
+  return { rows, total, page, pageCount };
 }
 
 export function getReviewHistory(submissionId: string) {

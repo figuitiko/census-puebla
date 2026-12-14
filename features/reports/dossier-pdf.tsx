@@ -2,7 +2,6 @@
 import path from "node:path";
 import { Document, Font, Image, Link, Page, StyleSheet, Text, View } from "@react-pdf/renderer";
 import type { ReactNode } from "react";
-import { STATE_LABELS } from "@/features/dashboard/filters";
 import {
   PRIVATE_UNIT_TYPES,
   STEPS,
@@ -111,13 +110,7 @@ const styles = StyleSheet.create({
   choiceOff: { color: C.muted, fontSize: 8 },
   choiceOn: { backgroundColor: C.crimson, color: "#ffffff", fontWeight: 700, fontSize: 8, paddingVertical: 1.5, paddingHorizontal: 6 },
 
-  photos: { flexDirection: "row", flexWrap: "wrap", marginTop: 10 },
-  photoBox: { width: "48.5%", marginBottom: 8, marginRight: "3%" },
-  photo: { width: "100%", height: 150, objectFit: "contain", backgroundColor: C.cream },
-  photoMissing: { width: "100%", height: 150, backgroundColor: C.cream, justifyContent: "center", alignItems: "center", color: C.muted },
-  caption: { fontSize: 7, color: C.gold, fontWeight: 700, marginTop: 2 },
   note: { color: C.muted, paddingVertical: 8, paddingHorizontal: 8 },
-  review: { paddingVertical: 5, paddingHorizontal: 8 },
 });
 
 const osmLink = (lat: number, lng: number) =>
@@ -300,26 +293,38 @@ function RowView({ row, alt }: { row: Row; alt: boolean }) {
 }
 
 function SectionView({ section }: { section: Section }) {
+  const [first, ...rest] = section.rows;
   return (
     <View>
-      <Band letter={section.letter} title={section.title} />
-      <View style={styles.table}>
-        {section.rows.map((row, i) => (
-          <RowView key={`${row.label}-${i}`} row={row} alt={i % 2 === 1} />
-        ))}
+      {/* Band + first row are one unbreakable block: a band must never be left alone at the bottom of a page.
+          minPresenceAhead is not enough here, the first row (e.g. the multi-line field 22) is taller than it. */}
+      <View wrap={false}>
+        <Band letter={section.letter} title={section.title} />
+        {first && (
+          <View style={styles.table}>
+            <RowView row={first} alt={false} />
+          </View>
+        )}
       </View>
+      {rest.length > 0 && (
+        <View style={styles.table}>
+          {rest.map((row, i) => (
+            <RowView key={`${row.label}-${i}`} row={row} alt={i % 2 === 0} />
+          ))}
+        </View>
+      )}
     </View>
   );
 }
 
 /**
- * Unit dossier: the cedula (same layout/palette as the municipality's reference), review status and photos.
+ * Unit dossier: the cedula (same layout/palette as the municipality's reference). Photos and review history are
+ * not part of the PDF: photos have their own zip export, review history lives on the review page.
  * Location is coordinates + an OpenStreetMap link (the plan's fallback while no static-map provider is chosen).
  */
 export function DossierPdf({ dossier }: { dossier: Dossier }) {
-  const { capture, history, photos } = dossier;
+  const { capture } = dossier;
   const started = capture.submissionId !== null;
-  const state = started ? capture.status : "NOT_STARTED";
 
   const sections = started
     ? buildSections(capture.values, {
@@ -368,48 +373,6 @@ export function DossierPdf({ dossier }: { dossier: Dossier }) {
           </>
         ) : (
           sections.map((section) => <SectionView key={section.letter} section={section} />)
-        )}
-
-        <Band title={`Estado de revisión · ${STATE_LABELS[state]}`} />
-        <View style={styles.table}>
-          {history.length === 0 ? (
-            <Text style={styles.note}>Sin revisiones todavía.</Text>
-          ) : (
-            history.map((review, i) => (
-              <View key={review.id} style={[styles.review, i % 2 === 1 ? styles.rowAlt : {}]} wrap={false}>
-                <Text style={{ fontWeight: 700, color: C.green }}>
-                  {review.decision === "APPROVED" ? "Aprobada" : "Devuelta"} por {review.reviewer.name}
-                  <Text style={{ fontWeight: 400, color: C.muted }}> · {review.createdAt.toLocaleString("es-MX")}</Text>
-                </Text>
-                {review.comment ? <Text style={{ marginTop: 2 }}>{review.comment}</Text> : null}
-              </View>
-            ))
-          )}
-        </View>
-
-        <Band title="25. Evidencia fotográfica" />
-        {photos.length === 0 ? (
-          <View style={styles.table}>
-            <Text style={styles.note}>Sin fotografías confirmadas.</Text>
-          </View>
-        ) : (
-          <View style={styles.photos}>
-            {photos.map((photo, index) => (
-              <View key={photo.id} style={styles.photoBox} wrap={false}>
-                {photo.image ? (
-                  <Image src={photo.image} style={styles.photo} />
-                ) : (
-                  <View style={styles.photoMissing}>
-                    <Text>No disponible en el PDF</Text>
-                  </View>
-                )}
-                <Text style={styles.caption}>
-                  Foto {index + 1}
-                  {photo.image ? "" : ` (${photo.contentType})`}
-                </Text>
-              </View>
-            ))}
-          </View>
         )}
       </Page>
     </Document>

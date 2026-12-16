@@ -147,28 +147,28 @@ export function submitIssues(raw: CedulaValues): Issue[] {
 
   need(v.lat !== null && v.lng !== null, 0, "4. Capturá las coordenadas (latitud y longitud)");
 
-  need(v.dwellings !== null, 1, "10. Indicá el total de viviendas");
-  need(v.otherUnits !== null, 1, "11. Indicá si hay otras unidades privativas");
+  need(v.dwellings !== null, 1, "9. Indicá el total de viviendas");
+  need(v.otherUnits !== null, 1, "10. Indicá si hay otras unidades privativas");
   if (v.otherUnits === "YES") {
     // Saying "Sí" and then leaving every count at 0 contradicts field 11. Only checked on submit, so cedulas
     // already stored with zeros are untouched.
     const total = privateUnitsTotal(v);
-    need(total !== null, 1, "12. Indicá la cantidad de cada tipo de unidad privativa");
-    need(total === null || total > 0, 1, "12. Si hay otras unidades privativas, el total debe ser mayor a 0");
+    need(total !== null, 1, "11. Indicá la cantidad de cada tipo de unidad privativa");
+    need(total === null || total > 0, 1, "11. Si hay otras unidades privativas, el total debe ser mayor a 0");
   }
 
-  need(v.greenAreas !== null, 2, "13. Indicá si hay áreas verdes");
+  need(v.greenAreas !== null, 2, "12. Indicá si hay áreas verdes");
   if (v.greenAreas === "YES") {
-    need(v.greenAreaCount !== null, 2, "14. Indicá el número de áreas verdes");
-    need(v.greenType !== null, 2, "15. Seleccioná el tipo predominante");
-    need(v.greenCondition !== null, 2, "18. Seleccioná la condición general");
+    need(v.greenAreaCount !== null, 2, "13. Indicá el número de áreas verdes");
+    need(v.greenType !== null, 2, "14. Seleccioná el tipo predominante");
+    need(v.greenCondition !== null, 2, "15. Seleccioná la condición general");
   }
 
-  need(v.orgFigures.length > 0, 3, "20. Seleccioná al menos una figura identificada");
+  need(v.orgFigures.length > 0, 3, "16. Seleccioná al menos una figura identificada");
 
-  need(v.source !== null, 4, "22. Seleccioná la fuente principal");
-  need(v.hasDocEvidence !== null, 4, "23. Indicá si hay evidencia documental");
-  if (v.hasDocEvidence === true) need(v.docType.length > 0, 4, "24. Especificá el tipo de documento");
+  need(v.source !== null, 4, "18. Seleccioná la fuente principal");
+  need(v.hasDocEvidence !== null, 4, "19. Indicá si hay evidencia documental");
+  if (v.hasDocEvidence === true) need(v.docType.length > 0, 4, "20. Especificá el tipo de documento");
 
   return issues;
 }

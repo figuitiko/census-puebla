@@ -56,7 +56,7 @@ export function TriStateField(props: {
   return <ChoiceField<TriState> {...props} options={TRISTATE_LABELS} />;
 }
 
-/** Plain Si / No (fields 9 and 23: the workbook allows no third option). */
+/** Plain Si / No (field 19: the workbook allows no third option). */
 export function YesNoField({
   label,
   hint,

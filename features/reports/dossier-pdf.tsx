@@ -158,11 +158,11 @@ function buildSections(
   ];
 
   const b: Row[] = [
-    { kind: "big", label: "10. Número total de viviendas", value: num(v.dwellings) },
-    tri("11. ¿Se identificaron otras unidades privativas?", v.otherUnits),
+    { kind: "big", label: "9. Número total de viviendas", value: num(v.dwellings) },
+    tri("10. ¿Se identificaron otras unidades privativas?", v.otherUnits),
     ...(v.otherUnits === "YES"
       ? ([
-          { kind: "subhead", label: "12. Tipo de unidad privativa", value: "Cantidad" },
+          { kind: "subhead", label: "11. Tipo de unidad privativa", value: "Cantidad" },
           ...PRIVATE_UNIT_TYPES.map((type): Row => ({ kind: "sub", label: PRIVATE_UNIT_LABELS[type], value: num(v.privateUnits[type]) })),
           { kind: "sub", label: "Total", value: total === null ? `${privateUnitsKnownSum(v)}+ (parcial)` : String(total) },
         ] as Row[])
@@ -170,29 +170,29 @@ function buildSections(
   ];
 
   const c: Row[] = [
-    tri("13. ¿Cuenta con áreas verdes?", v.greenAreas),
+    tri("12. ¿Cuenta con áreas verdes?", v.greenAreas),
     ...(v.greenAreas === "YES"
       ? ([
-          { kind: "big", label: "14. Número de áreas verdes identificadas", value: num(v.greenAreaCount) },
-          choice("15. Tipo predominante de área verde", GREEN_TYPE_LABELS, v.greenType),
-          choice("18. Condición general observable", GREEN_CONDITION_LABELS, v.greenCondition),
+          { kind: "big", label: "13. Número de áreas verdes identificadas", value: num(v.greenAreaCount) },
+          choice("14. Tipo predominante de área verde", GREEN_TYPE_LABELS, v.greenType),
+          choice("15. Condición general observable", GREEN_CONDITION_LABELS, v.greenCondition),
         ] as Row[])
       : []),
   ];
 
   const d: Row[] = [
-    choice("20. Figura(s) identificada(s) [puede seleccionar más de una opción]", ORG_FIGURE_LABELS, v.orgFigures),
-    { kind: "text", label: "21. Características u observaciones relevantes", value: text(v.orgNotes) },
+    choice("16. Figura(s) identificada(s) [puede seleccionar más de una opción]", ORG_FIGURE_LABELS, v.orgFigures),
+    { kind: "text", label: "17. Características u observaciones relevantes", value: text(v.orgNotes) },
   ];
 
   const e: Row[] = [
-    choice("22. Fuente principal de la información", SOURCE_LABELS, v.source),
-    { kind: "choice", label: "23. ¿Se obtuvo evidencia documental?", options: [
+    choice("18. Fuente principal de la información", SOURCE_LABELS, v.source),
+    { kind: "choice", label: "19. ¿Se obtuvo evidencia documental?", options: [
       { label: "Sí", on: v.hasDocEvidence === true },
       { label: "No", on: v.hasDocEvidence === false },
     ] },
-    ...(v.hasDocEvidence ? ([{ kind: "text", label: "24. Tipo de documento", value: text(v.docType) }] as Row[]) : []),
-    { kind: "text", label: "26. Observaciones o incidencias", value: text(v.observations) },
+    ...(v.hasDocEvidence ? ([{ kind: "text", label: "20. Tipo de documento", value: text(v.docType) }] as Row[]) : []),
+    { kind: "text", label: "22. Observaciones o incidencias", value: text(v.observations) },
   ];
 
   return [a, b, c, d, e].map((rows, i) => ({ letter: STEPS[i].key, title: STEPS[i].title, rows }));
@@ -352,7 +352,7 @@ export function DossierPdf({ dossier }: { dossier: Dossier }) {
           <View>
             <Text style={styles.title}>Cédula de Registro</Text>
             <Text style={styles.subtitle}>
-              Unidades habitacionales constituidas bajo el régimen de propiedad en condominio – Municipio de Puebla
+              Unidades habitacionales bajo el régimen de propiedad en condominio – Municipio de Puebla
             </Text>
           </View>
         </View>

@@ -42,7 +42,8 @@ export const ORG_FIGURE_LABELS: Record<OrganizationFigure, string> = {
 
 export const SOURCE_LABELS: Record<InfoSource, string> = {
   ADMINISTRADOR: "Administrador/a",
-  COMITE_O_MESA_DIRECTIVA: "Comité o mesa directiva",
+  COMITE_ADMINISTRACION: "Comité de administración",
+  MESA_DIRECTIVA: "Mesa directiva",
   PERSONA_RESIDENTE: "Persona residente",
   DOCUMENTO_DISPONIBLE: "Documento disponible",
   REGISTRO_MUNICIPIO: "Registro proporcionado por el Municipio",

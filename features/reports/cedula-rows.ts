@@ -51,37 +51,37 @@ export function cedulaSections(
   ];
 
   const b: CedulaRow[] = [
-    ["10. Total de viviendas", num(v.dwellings)],
-    ["11. Otras unidades privativas", tri(v.otherUnits)],
+    ["9. Total de viviendas", num(v.dwellings)],
+    ["10. Otras unidades privativas", tri(v.otherUnits)],
     ...(v.otherUnits === "YES"
       ? [
-          ...PRIVATE_UNIT_TYPES.map((type): CedulaRow => [`12. ${PRIVATE_UNIT_LABELS[type]}`, num(v.privateUnits[type])]),
-          ["12. Total", total === null ? `${privateUnitsKnownSum(v)}+ (parcial)` : String(total)] as CedulaRow,
+          ...PRIVATE_UNIT_TYPES.map((type): CedulaRow => [`11. ${PRIVATE_UNIT_LABELS[type]}`, num(v.privateUnits[type])]),
+          ["11. Total", total === null ? `${privateUnitsKnownSum(v)}+ (parcial)` : String(total)] as CedulaRow,
         ]
       : []),
   ];
 
   const c: CedulaRow[] = [
-    ["13. Áreas verdes", tri(v.greenAreas)],
+    ["12. Áreas verdes", tri(v.greenAreas)],
     ...(v.greenAreas === "YES"
       ? ([
-          ["14. Número de áreas verdes", num(v.greenAreaCount)],
-          ["15. Tipo predominante", pick(GREEN_TYPE_LABELS, v.greenType)],
-          ["18. Condición general", pick(GREEN_CONDITION_LABELS, v.greenCondition)],
+          ["13. Número de áreas verdes", num(v.greenAreaCount)],
+          ["14. Tipo predominante", pick(GREEN_TYPE_LABELS, v.greenType)],
+          ["15. Condición general", pick(GREEN_CONDITION_LABELS, v.greenCondition)],
         ] as CedulaRow[])
       : []),
   ];
 
   const d: CedulaRow[] = [
-    ["20. Figura(s) identificada(s)", list(ORG_FIGURE_LABELS, v.orgFigures)],
-    ["21. Características / observaciones", text(v.orgNotes)],
+    ["16. Figura(s) identificada(s)", list(ORG_FIGURE_LABELS, v.orgFigures)],
+    ["17. Características / observaciones", text(v.orgNotes)],
   ];
 
   const e: CedulaRow[] = [
-    ["22. Fuente principal", pick(SOURCE_LABELS, v.source)],
-    ["23. Evidencia documental", bool(v.hasDocEvidence)],
-    ...(v.hasDocEvidence ? ([["24. Tipo de documento", text(v.docType)]] as CedulaRow[]) : []),
-    ["26. Observaciones o incidencias", text(v.observations)],
+    ["18. Fuente principal", pick(SOURCE_LABELS, v.source)],
+    ["19. Evidencia documental", bool(v.hasDocEvidence)],
+    ...(v.hasDocEvidence ? ([["20. Tipo de documento", text(v.docType)]] as CedulaRow[]) : []),
+    ["22. Observaciones o incidencias", text(v.observations)],
   ];
 
   return [
@@ -121,7 +121,7 @@ export type RegistryColumn = {
 const BLANK = ""; // skipped by the questionnaire's skip rules or not captured yet: NOT the same as NO_DATA
 const nOrNoData = (value: number | null): RegistryCell => (value === null ? NO_DATA : value);
 
-/** Answers that exist only once a cedula was started (fields 10-24). */
+/** Answers that exist only once a cedula was started (fields 9-20). */
 const ifStarted = (i: RegistryInput, fn: () => RegistryCell): RegistryCell => (i.started ? fn() : BLANK);
 
 const col = (section: number, header: string, width: number, value: RegistryColumn["value"]): RegistryColumn => ({
@@ -142,14 +142,14 @@ export const REGISTRY_COLUMNS: RegistryColumn[] = [
   col(0, "7. Colonia", 24, (i) => text(i.v.colonia)),
   col(0, "8. Domicilio o referencia", 34, (i) => text(i.v.address)),
 
-  col(1, "10. Total de viviendas", 12, (i) => ifStarted(i, () => nOrNoData(i.v.dwellings))),
-  col(1, "11. Otras unidades privativas", 16, (i) => ifStarted(i, () => tri(i.v.otherUnits))),
+  col(1, "9. Total de viviendas", 12, (i) => ifStarted(i, () => nOrNoData(i.v.dwellings))),
+  col(1, "10. Otras unidades privativas", 16, (i) => ifStarted(i, () => tri(i.v.otherUnits))),
   ...PRIVATE_UNIT_TYPES.map((type) =>
-    col(1, `12. ${PRIVATE_UNIT_LABELS[type]}`, 14, (i) =>
+    col(1, `11. ${PRIVATE_UNIT_LABELS[type]}`, 14, (i) =>
       ifStarted(i, () => (i.v.otherUnits === "YES" ? nOrNoData(i.v.privateUnits[type]) : BLANK)),
     ),
   ),
-  col(1, "12. Total", 10, (i) =>
+  col(1, "11. Total", 10, (i) =>
     ifStarted(i, () => {
       if (i.v.otherUnits === "NO") return 0; // field 11 = No: total is 0 by rule
       if (i.v.otherUnits !== "YES") return BLANK;
@@ -158,23 +158,23 @@ export const REGISTRY_COLUMNS: RegistryColumn[] = [
     }),
   ),
 
-  col(2, "13. Áreas verdes", 14, (i) => ifStarted(i, () => tri(i.v.greenAreas))),
-  col(2, "14. Número de áreas verdes", 14, (i) =>
+  col(2, "12. Áreas verdes", 14, (i) => ifStarted(i, () => tri(i.v.greenAreas))),
+  col(2, "13. Número de áreas verdes", 14, (i) =>
     ifStarted(i, () => (i.v.greenAreas === "YES" ? nOrNoData(i.v.greenAreaCount) : BLANK)),
   ),
-  col(2, "15. Tipo predominante", 20, (i) => ifStarted(i, () => (i.v.greenAreas === "YES" ? pick(GREEN_TYPE_LABELS, i.v.greenType) : BLANK))),
-  col(2, "18. Condición general", 18, (i) =>
+  col(2, "14. Tipo predominante", 20, (i) => ifStarted(i, () => (i.v.greenAreas === "YES" ? pick(GREEN_TYPE_LABELS, i.v.greenType) : BLANK))),
+  col(2, "15. Condición general", 18, (i) =>
     ifStarted(i, () => (i.v.greenAreas === "YES" ? pick(GREEN_CONDITION_LABELS, i.v.greenCondition) : BLANK)),
   ),
 
-  col(3, "20. Figura(s) identificada(s)", 30, (i) => ifStarted(i, () => list(ORG_FIGURE_LABELS, i.v.orgFigures))),
-  col(3, "21. Características / observaciones", 34, (i) => ifStarted(i, () => text(i.v.orgNotes))),
+  col(3, "16. Figura(s) identificada(s)", 30, (i) => ifStarted(i, () => list(ORG_FIGURE_LABELS, i.v.orgFigures))),
+  col(3, "17. Características / observaciones", 34, (i) => ifStarted(i, () => text(i.v.orgNotes))),
 
-  col(4, "22. Fuente principal", 30, (i) => ifStarted(i, () => pick(SOURCE_LABELS, i.v.source))),
-  col(4, "23. Evidencia documental", 14, (i) => ifStarted(i, () => bool(i.v.hasDocEvidence))),
-  col(4, "24. Tipo de documento", 24, (i) => ifStarted(i, () => (i.v.hasDocEvidence ? text(i.v.docType) : BLANK))),
-  col(4, "25. Evidencia fotográfica (fotos confirmadas)", 18, (i) => i.photos),
-  col(4, "26. Observaciones o incidencias", 40, (i) => (i.started ? text(i.v.observations) : BLANK)),
+  col(4, "18. Fuente principal", 30, (i) => ifStarted(i, () => pick(SOURCE_LABELS, i.v.source))),
+  col(4, "19. Evidencia documental", 14, (i) => ifStarted(i, () => bool(i.v.hasDocEvidence))),
+  col(4, "20. Tipo de documento", 24, (i) => ifStarted(i, () => (i.v.hasDocEvidence ? text(i.v.docType) : BLANK))),
+  col(4, "21. Evidencia fotográfica (fotos confirmadas)", 18, (i) => i.photos),
+  col(4, "22. Observaciones o incidencias", 40, (i) => (i.started ? text(i.v.observations) : BLANK)),
 ];
 
 /** Section bands above the headers, in column order: [title, first column (0-based), last column]. */

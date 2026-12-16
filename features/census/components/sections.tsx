@@ -119,20 +119,20 @@ export function SectionB({ values, set }: SectionProps) {
   return (
     <div className="flex flex-col gap-5">
       <CountField
-        label="10. Total de viviendas"
+        label="9. Total de viviendas"
         hint="Obligatorio."
         value={values.dwellings}
         onChange={(v) => set("dwellings", v)}
       />
       <TriStateField
-        label="11. ¿Existen otras unidades privativas?"
+        label="10. ¿Existen otras unidades privativas?"
         value={values.otherUnits}
         onChange={(v) => set("otherUnits", v)}
       />
 
       {values.otherUnits === "YES" && (
         <div className="flex flex-col gap-4 rounded-md border p-4">
-          <p className="text-sm font-medium">12. Tipo de unidad privativa</p>
+          <p className="text-sm font-medium">11. Tipo de unidad privativa</p>
           <p className="text-xs text-muted-foreground">No incluyas viviendas. Obligatorio: completá cada tipo (0 = ninguna), el total debe ser mayor a 0.</p>
           {PRIVATE_UNIT_TYPES.map((type) => (
             <CountField
@@ -156,26 +156,26 @@ export function SectionC({ values, set }: SectionProps) {
   return (
     <div className="flex flex-col gap-5">
       <TriStateField
-        label="13. ¿Existen áreas verdes?"
+        label="12. ¿Existen áreas verdes?"
         value={values.greenAreas}
         onChange={(v) => set("greenAreas", v)}
       />
 
       {values.greenAreas === "YES" && (
         <>
-          <CountField label="14. Número de áreas verdes" value={values.greenAreaCount} onChange={(v) => set("greenAreaCount", v)} />
-          <ChoiceField label="15. Tipo predominante" options={GREEN_TYPE_LABELS} value={values.greenType} onChange={(v) => set("greenType", v)} />
+          <CountField label="13. Número de áreas verdes" value={values.greenAreaCount} onChange={(v) => set("greenAreaCount", v)} />
+          <ChoiceField label="14. Tipo predominante" options={GREEN_TYPE_LABELS} value={values.greenType} onChange={(v) => set("greenType", v)} />
           <ChoiceField
-            label="18. Condición general"
+            label="15. Condición general"
             options={GREEN_CONDITION_LABELS}
             value={values.greenCondition}
             onChange={(v) => set("greenCondition", v)}
           />
         </>
       )}
-      {values.greenAreas === "NO" && <Note>Sin áreas verdes: se omiten los campos 14, 15 y 18.</Note>}
+      {values.greenAreas === "NO" && <Note>Sin áreas verdes: se omiten los campos 13, 14 y 15.</Note>}
       {values.greenAreas === "UNDETERMINED" && (
-        <Note>Sin poder determinarlo, no se describen las áreas verdes (campos 14, 15 y 18).</Note>
+        <Note>Sin poder determinarlo, no se describen las áreas verdes (campos 13, 14 y 15).</Note>
       )}
     </div>
   );
@@ -185,12 +185,12 @@ export function SectionD({ values, set }: SectionProps) {
   return (
     <div className="flex flex-col gap-5">
       <MultiField
-        label="20. Figura(s) identificada(s)"
+        label="16. Figura(s) identificada(s)"
         options={ORG_FIGURE_LABELS}
         values={values.orgFigures}
         onChange={(v) => set("orgFigures", v)}
       />
-      <Field label="21. Características / observaciones">
+      <Field label="17. Características / observaciones">
         <Textarea
           value={values.orgNotes}
           maxLength={1000}
@@ -206,19 +206,19 @@ export function SectionE({ values, set, photos }: SectionProps & { photos: React
   return (
     <div className="flex flex-col gap-5">
       <ChoiceField
-        label="22. Fuente principal de la información"
+        label="18. Fuente principal de la información"
         options={SOURCE_LABELS}
         value={values.source}
         onChange={(v) => set("source", v)}
       />
       <YesNoField
-        label="23. ¿Existe evidencia documental?"
+        label="19. ¿Existe evidencia documental?"
         value={values.hasDocEvidence}
         onChange={(v) => set("hasDocEvidence", v)}
       />
       {values.hasDocEvidence === true && (
         <TextField
-          label="24. Tipo de documento"
+          label="20. Tipo de documento"
           hint="Especificá cuál."
           value={values.docType}
           maxLength={200}
@@ -226,7 +226,7 @@ export function SectionE({ values, set, photos }: SectionProps & { photos: React
         />
       )}
       {photos}
-      <Field label="26. Observaciones o incidencias">
+      <Field label="22. Observaciones o incidencias">
         <Textarea
           value={values.observations}
           maxLength={2000}

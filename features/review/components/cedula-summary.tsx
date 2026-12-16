@@ -77,37 +77,37 @@ export function CedulaSummary({
   ];
 
   const rowsB: Row[] = [
-    ["10. Total de viviendas", num(v.dwellings)],
-    ["11. Otras unidades privativas", tri(v.otherUnits)],
+    ["9. Total de viviendas", num(v.dwellings)],
+    ["10. Otras unidades privativas", tri(v.otherUnits)],
     ...(v.otherUnits === "YES"
       ? ([
-          ...PRIVATE_UNIT_TYPES.map((type): Row => [`12. ${PRIVATE_UNIT_LABELS[type]}`, num(v.privateUnits[type])]),
-          ["12. Total", total ?? `${privateUnitsKnownSum(v)}+ (parcial)`],
+          ...PRIVATE_UNIT_TYPES.map((type): Row => [`11. ${PRIVATE_UNIT_LABELS[type]}`, num(v.privateUnits[type])]),
+          ["11. Total", total ?? `${privateUnitsKnownSum(v)}+ (parcial)`],
         ] as Row[])
       : []),
   ];
 
   const rowsC: Row[] = [
-    ["13. Áreas verdes", tri(v.greenAreas)],
+    ["12. Áreas verdes", tri(v.greenAreas)],
     ...(v.greenAreas === "YES"
       ? ([
-          ["14. Número de áreas verdes", num(v.greenAreaCount)],
-          ["15. Tipo predominante", pick(GREEN_TYPE_LABELS, v.greenType)],
-          ["18. Condición general", pick(GREEN_CONDITION_LABELS, v.greenCondition)],
+          ["13. Número de áreas verdes", num(v.greenAreaCount)],
+          ["14. Tipo predominante", pick(GREEN_TYPE_LABELS, v.greenType)],
+          ["15. Condición general", pick(GREEN_CONDITION_LABELS, v.greenCondition)],
         ] as Row[])
       : []),
   ];
 
   const rowsD: Row[] = [
-    ["20. Figura(s) identificada(s)", list(ORG_FIGURE_LABELS, v.orgFigures)],
-    ["21. Características / observaciones", text(v.orgNotes)],
+    ["16. Figura(s) identificada(s)", list(ORG_FIGURE_LABELS, v.orgFigures)],
+    ["17. Características / observaciones", text(v.orgNotes)],
   ];
 
   const rowsE: Row[] = [
-    ["22. Fuente principal", pick(SOURCE_LABELS, v.source)],
-    ["23. Evidencia documental", bool(v.hasDocEvidence)],
-    ...(v.hasDocEvidence ? ([["24. Tipo de documento", text(v.docType)]] as Row[]) : []),
-    ["26. Observaciones o incidencias", text(v.observations)],
+    ["18. Fuente principal", pick(SOURCE_LABELS, v.source)],
+    ["19. Evidencia documental", bool(v.hasDocEvidence)],
+    ...(v.hasDocEvidence ? ([["20. Tipo de documento", text(v.docType)]] as Row[]) : []),
+    ["22. Observaciones o incidencias", text(v.observations)],
   ];
 
   return (

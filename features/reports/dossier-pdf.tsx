@@ -352,7 +352,7 @@ export function DossierPdf({ dossier }: { dossier: Dossier }) {
           <View>
             <Text style={styles.title}>Cédula de Registro</Text>
             <Text style={styles.subtitle}>
-              Unidades habitacionales bajo el régimen de propiedad en condominio – Municipio de Puebla
+              Unidades habitacionales constituidas bajo el régimen de propiedad en condominio – Municipio de Puebla
             </Text>
           </View>
         </View>

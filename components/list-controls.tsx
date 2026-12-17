@@ -42,6 +42,7 @@ export function PaginationNav({
   page,
   pageCount,
   extra = {},
+  scroll = true,
 }: {
   basePath: string;
   q: string;
@@ -49,6 +50,8 @@ export function PaginationNav({
   pageCount: number;
   /** Other active filters to keep in the page links. */
   extra?: Record<string, string>;
+  /** false keeps the scroll position, for a table that sits below other content. */
+  scroll?: boolean;
 }) {
   if (pageCount <= 1) return null;
 
@@ -69,12 +72,12 @@ export function PaginationNav({
       </p>
       <div className="flex gap-2">
         <Button asChild variant="outline" size="sm">
-          <Link href={href(page - 1)} aria-disabled={page <= 1} className={disabled(page <= 1)}>
+          <Link href={href(page - 1)} scroll={scroll} aria-disabled={page <= 1} className={disabled(page <= 1)}>
             Anterior
           </Link>
         </Button>
         <Button asChild variant="outline" size="sm">
-          <Link href={href(page + 1)} aria-disabled={page >= pageCount} className={disabled(page >= pageCount)}>
+          <Link href={href(page + 1)} scroll={scroll} aria-disabled={page >= pageCount} className={disabled(page >= pageCount)}>
             Siguiente
           </Link>
         </Button>

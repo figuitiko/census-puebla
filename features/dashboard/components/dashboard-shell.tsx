@@ -34,6 +34,7 @@ export function DashboardShell({ filters, options, children }: Props) {
     const params = new URLSearchParams(search.toString());
     if (value === ALL) params.delete(key);
     else params.set(key, value);
+    params.delete("page"); // a new filter changes the result set: back to page 1
     startTransition(() => router.replace(params.size ? `${pathname}?${params}` : pathname, { scroll: false }));
   }
 

@@ -12,8 +12,10 @@ import { UnitMap } from "@/features/dashboard/components/unit-map-lazy";
 import { filtersToQuery, parseFilters } from "@/features/dashboard/filters";
 import { computeMetrics, stateByAssignee, stateTotals } from "@/features/dashboard/metrics";
 import { getCampaignRows } from "@/features/dashboard/queries";
-import { applyFilters, filterOptions } from "@/features/dashboard/rows";
+import { applyFilters, filterOptions, searchRows } from "@/features/dashboard/rows";
+import { ListSearch, PaginationNav } from "@/components/list-controls";
 import { requireUser } from "@/lib/dal";
+import { PAGE_SIZE, paginate, parseQuery } from "@/lib/pagination";
 
 export default async function DashboardPage({ searchParams }: PageProps<"/dashboard">) {
   const user = await requireUser();
@@ -30,9 +32,16 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
     );
   }
 
-  const filters = parseFilters(await searchParams);
+  const params = await searchParams;
+  const filters = parseFilters(params);
   const rows = applyFilters(data.rows, filters);
   const exportQuery = filtersToQuery(filters);
+  // Search and pages only scope the registry table: metrics, chart, map and exports keep the page filters.
+  const q = parseQuery(params.q);
+  const found = searchRows(rows, q);
+  const { page, pageCount, skip } = paginate(params.page, found.length);
+  const tableRows = found.slice(skip, skip + PAGE_SIZE);
+  const filterParams = Object.fromEntries(new URLSearchParams(exportQuery));
   const { minPhotos } = data.campaign;
   const m = computeMetrics(rows, minPhotos);
 
@@ -125,8 +134,15 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
               </Button>
             </div>
           </CardHeader>
-          <CardContent>
-            <RegistryTable rows={rows} minPhotos={minPhotos} />
+          <CardContent className="flex flex-col gap-4">
+            <ListSearch
+              action={`/dashboard${exportQuery}`}
+              q={q}
+              placeholder="Buscar folio, conjunto, colonia o encuestador"
+              hidden={filterParams}
+            />
+            <RegistryTable rows={tableRows} minPhotos={minPhotos} />
+            <PaginationNav basePath="/dashboard" q={q} page={page} pageCount={pageCount} extra={filterParams} scroll={false} />
           </CardContent>
         </Card>
       </DashboardShell>

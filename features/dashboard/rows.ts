@@ -17,6 +17,20 @@ export type UnitRow = {
   lng: number | null;
 };
 
+/** Lowercase, accent-free: "hector" finds "Héctor". */
+const normalize = (value: string | null | undefined) =>
+  (value ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
+/** Registry search: every word must appear in folio, conjunto, colonia or encuestador. */
+export function searchRows(rows: UnitRow[], q: string): UnitRow[] {
+  const terms = normalize(q).split(/\s+/).filter(Boolean);
+  if (terms.length === 0) return rows;
+  return rows.filter((row) => {
+    const haystack = normalize(`${row.folio} ${row.name} ${row.colonia} ${row.assigneeName}`);
+    return terms.every((term) => haystack.includes(term));
+  });
+}
+
 export function applyFilters(rows: UnitRow[], filters: UnitFilters): UnitRow[] {
   return rows.filter(
     (row) =>

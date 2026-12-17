@@ -6,6 +6,7 @@ import { ProgressChart } from "@/features/analytics/components/progress-chart";
 import { ReviewQualityChart } from "@/features/analytics/components/review-quality-chart";
 import { StatTile, formatPercent } from "@/features/dashboard/components/stat-tile";
 import { requireUser } from "@/lib/dal";
+import { isProgressReportsEnabled } from "@/lib/features";
 
 const formatDuration = (hours: number | null) => {
   if (hours === null) return "—";
@@ -28,55 +29,62 @@ export default async function ReportsPage() {
 
   const { quality } = data;
   const n = data.reportedUnits;
+  const showProgress = isProgressReportsEnabled();
 
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 p-6">
       <header>
         <h1 className="text-2xl font-semibold">Reportes</h1>
-        <p className="text-sm text-muted-foreground">
-          {data.campaignName} · los datos del levantamiento cuentan {n} {n === 1 ? "cédula enviada o aprobada" : "cédulas enviadas o aprobadas"}
-        </p>
+        {showProgress && (
+          <p className="text-sm text-muted-foreground">
+            {data.campaignName} · los datos del levantamiento cuentan {n} {n === 1 ? "cédula enviada o aprobada" : "cédulas enviadas o aprobadas"}
+          </p>
+        )}
       </header>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">Avance de la campaña</CardTitle>
-          <CardDescription>Cédulas enviadas y aprobadas acumuladas, contra el ritmo lineal para cubrir todas las unidades en alcance.</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <ProgressChart points={data.timeline} />
-        </CardContent>
-      </Card>
+      {showProgress && (
+        <>
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">Avance de la campaña</CardTitle>
+            <CardDescription>Cédulas enviadas y aprobadas acumuladas, contra el ritmo lineal para cubrir todas las unidades en alcance.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <ProgressChart points={data.timeline} />
+          </CardContent>
+        </Card>
 
-      <section aria-label="Calidad de la revisión" className="grid gap-4 sm:grid-cols-3">
-        <StatTile
-          label="Aprobadas a la primera"
-          value={formatPercent(quality.firstPass.value)}
-          ratio={quality.firstPass.value}
-          caption={`${quality.firstPass.done} de ${quality.firstPass.of} aprobadas nunca fueron devueltas`}
-        />
-        <StatTile
-          label="Tasa de devolución"
-          value={formatPercent(quality.returnRate.value)}
-          ratio={quality.returnRate.value}
-          caption={`${quality.returnRate.done} devoluciones en ${quality.returnRate.of} decisiones de revisión`}
-        />
-        <StatTile
-          label="Tiempo de revisión"
-          value={formatDuration(quality.avgReviewHours)}
-          caption="Promedio desde el último envío hasta la aprobación"
-        />
-      </section>
+        <section aria-label="Calidad de la revisión" className="grid gap-4 sm:grid-cols-3">
+          <StatTile
+            label="Aprobadas a la primera"
+            value={formatPercent(quality.firstPass.value)}
+            ratio={quality.firstPass.value}
+            caption={`${quality.firstPass.done} de ${quality.firstPass.of} aprobadas nunca fueron devueltas`}
+          />
+          <StatTile
+            label="Tasa de devolución"
+            value={formatPercent(quality.returnRate.value)}
+            ratio={quality.returnRate.value}
+            caption={`${quality.returnRate.done} devoluciones en ${quality.returnRate.of} decisiones de revisión`}
+          />
+          <StatTile
+            label="Tiempo de revisión"
+            value={formatDuration(quality.avgReviewHours)}
+            caption="Promedio desde el último envío hasta la aprobación"
+          />
+        </section>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">Revisión por encuestador</CardTitle>
-          <CardDescription>Decisiones de revisión sobre las cédulas de cada quien. Más devueltas = más retrabajo.</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <ReviewQualityChart rows={quality.byAuthor} />
-        </CardContent>
-      </Card>
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">Revisión por encuestador</CardTitle>
+            <CardDescription>Decisiones de revisión sobre las cédulas de cada quien. Más devueltas = más retrabajo.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <ReviewQualityChart rows={quality.byAuthor} />
+          </CardContent>
+        </Card>
+        </>
+      )}
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Card className="lg:col-span-2">

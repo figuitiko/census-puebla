@@ -25,8 +25,10 @@ export default async function DossierPage(props: PageProps<"/unidades/[id]">) {
 
   const started = capture.submissionId !== null;
   const state = started ? capture.status : "NOT_STARTED";
-  const history = capture.submissionId ? await getReviewHistory(capture.submissionId) : [];
-  const awaitingReview = state === "SUBMITTED" && can(user, "submission:review");
+  // Sent / approved info (badge, review history, awaiting-review link, map state) is ADMIN-only.
+  const showProgress = user.role === "ADMIN";
+  const history = showProgress && capture.submissionId ? await getReviewHistory(capture.submissionId) : [];
+  const awaitingReview = showProgress && state === "SUBMITTED" && can(user, "submission:review");
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-6">
@@ -42,7 +44,9 @@ export default async function DossierPage(props: PageProps<"/unidades/[id]">) {
               {[capture.values.colonia, capture.values.juntaAuxiliar].filter(Boolean).join(" · ") || "Sin colonia"}
             </p>
           </div>
-          <Badge variant={state === "APPROVED" ? "default" : "secondary"}>{STATE_LABELS[state]}</Badge>
+          {showProgress && (
+            <Badge variant={state === "APPROVED" ? "default" : "secondary"}>{STATE_LABELS[state]}</Badge>
+          )}
         </div>
         <div>
           {/* Plain <a>: a file download, not a page navigation, so no client routing or prefetch. */}
@@ -64,7 +68,7 @@ export default async function DossierPage(props: PageProps<"/unidades/[id]">) {
           <TabsTrigger value="cedula">Cédula</TabsTrigger>
           <TabsTrigger value="fotos">Fotos ({capture.evidence.length})</TabsTrigger>
           <TabsTrigger value="mapa">Mapa</TabsTrigger>
-          <TabsTrigger value="revision">Revisión</TabsTrigger>
+          {showProgress && <TabsTrigger value="revision">Revisión</TabsTrigger>}
         </TabsList>
 
         <TabsContent value="cedula" className="pt-4">
@@ -99,6 +103,7 @@ export default async function DossierPage(props: PageProps<"/unidades/[id]">) {
         <TabsContent value="mapa" className="pt-4">
           <UnitMap
             linkToDossier={false}
+            showState={showProgress}
             units={[
               {
                 id: capture.unitId,
@@ -112,9 +117,11 @@ export default async function DossierPage(props: PageProps<"/unidades/[id]">) {
           />
         </TabsContent>
 
-        <TabsContent value="revision" className="pt-4">
-          <ReviewHistory entries={history} />
-        </TabsContent>
+        {showProgress && (
+          <TabsContent value="revision" className="pt-4">
+            <ReviewHistory entries={history} />
+          </TabsContent>
+        )}
       </Tabs>
     </div>
   );

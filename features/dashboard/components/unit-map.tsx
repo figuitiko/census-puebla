@@ -37,7 +37,7 @@ export function UnitMap({ units, linkToDossier = true }: { units: Point[]; linkT
   return (
     <div className="flex flex-col gap-2">
       {/* isolate: Leaflet panes use high z-indexes that would otherwise float over the sidebar and dialogs */}
-      <div className="isolate h-80 overflow-hidden rounded-md border">
+      <div className="isolate h-96 overflow-hidden lg:h-[36rem] rounded-md border">
         <MapContainer
           className="size-full"
           {...(single

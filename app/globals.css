@@ -175,3 +175,5 @@
 .unit-marker.state-draft { fill: var(--state-draft); }
 .unit-marker.state-returned { fill: var(--state-returned); }
 .unit-marker.state-notstarted { fill: var(--state-notstarted); }
+/* Non-admin map: one brand-crimson color for every pin, so no sent/approved state shows. */
+.unit-marker.state-neutral { fill: #9b2247; }

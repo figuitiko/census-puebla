@@ -68,7 +68,7 @@ export function UnitMap({
               key={point.id}
               center={[point.lat, point.lng]}
               radius={MARKER_RADIUS}
-              pathOptions={{ className: `unit-marker ${STATE_CLASS[showState ? point.state : "NOT_STARTED"]}` }}
+              pathOptions={{ className: `unit-marker ${showState ? STATE_CLASS[point.state] : "state-neutral"}` }}
             >
               <Popup>
                 <p className="font-mono text-xs">{point.folio}</p>

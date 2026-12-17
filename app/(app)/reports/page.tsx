@@ -6,7 +6,6 @@ import { ProgressChart } from "@/features/analytics/components/progress-chart";
 import { ReviewQualityChart } from "@/features/analytics/components/review-quality-chart";
 import { StatTile, formatPercent } from "@/features/dashboard/components/stat-tile";
 import { requireUser } from "@/lib/dal";
-import { isProgressReportsEnabled } from "@/lib/features";
 
 const formatDuration = (hours: number | null) => {
   if (hours === null) return "—";
@@ -29,7 +28,8 @@ export default async function ReportsPage() {
 
   const { quality } = data;
   const n = data.reportedUnits;
-  const showProgress = isProgressReportsEnabled();
+  // Sent / approved info is ADMIN-only.
+  const showProgress = user.role === "ADMIN";
 
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 p-6">

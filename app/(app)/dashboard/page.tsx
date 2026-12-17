@@ -33,7 +33,9 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
   }
 
   const params = await searchParams;
-  const filters = parseFilters(params);
+  // Only ADMIN sees anything about sent / approved cedulas. Everyone else gets no state info and no state filter.
+  const showProgress = user.role === "ADMIN";
+  const filters = showProgress ? parseFilters(params) : { ...parseFilters(params), state: null };
   const rows = applyFilters(data.rows, filters);
   const exportQuery = filtersToQuery(filters);
   // Search and pages only scope the registry table: metrics, chart, map and exports keep the page filters.
@@ -54,44 +56,50 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
         </p>
       </header>
 
-      <DashboardShell filters={filters} options={filterOptions(data.rows)}>
-        {/* Three DISTINCT metrics. They answer different questions and are never merged. */}
-        <section aria-label="Indicadores" className="grid gap-4 sm:grid-cols-3">
-          <StatTile
-            hero
-            label="Cobertura"
-            value={formatPercent(m.coverage.value)}
-            ratio={m.coverage.value}
-            caption={
-              <>
-                {m.coverage.done} de {m.coverage.of} unidades en alcance enviadas o aprobadas
-                {m.discovered > 0 && ` · ${m.discovered} descubiertas aparte`}
-              </>
-            }
-          />
-          <StatTile
-            label="Aprobación"
-            value={formatPercent(m.approval.value)}
-            ratio={m.approval.value}
-            caption={`${m.approval.done} aprobadas de ${m.approval.of} que se enviaron alguna vez`}
-          />
-          <StatTile
-            label="Expedientes listos"
-            value={formatPercent(m.readiness.value)}
-            ratio={m.readiness.value}
-            caption={`${m.readiness.done} de ${m.readiness.of} aprobadas y localizadas, con ${minPhotos} fotos y coordenadas`}
-          />
-        </section>
+      <DashboardShell filters={filters} options={filterOptions(data.rows)} showStateFilter={showProgress}>
+        {showProgress && (
+          <>
+          {/* Three DISTINCT metrics. They answer different questions and are never merged. */}
+          <section aria-label="Indicadores" className="grid gap-4 sm:grid-cols-3">
+            <StatTile
+              hero
+              label="Cobertura"
+              value={formatPercent(m.coverage.value)}
+              ratio={m.coverage.value}
+              caption={
+                <>
+                  {m.coverage.done} de {m.coverage.of} unidades en alcance enviadas o aprobadas
+                  {m.discovered > 0 && ` · ${m.discovered} descubiertas aparte`}
+                </>
+              }
+            />
+            <StatTile
+              label="Aprobación"
+              value={formatPercent(m.approval.value)}
+              ratio={m.approval.value}
+              caption={`${m.approval.done} aprobadas de ${m.approval.of} que se enviaron alguna vez`}
+            />
+            <StatTile
+              label="Expedientes listos"
+              value={formatPercent(m.readiness.value)}
+              ratio={m.readiness.value}
+              caption={`${m.readiness.done} de ${m.readiness.of} aprobadas y localizadas, con ${minPhotos} fotos y coordenadas`}
+            />
+          </section>
+          </>
+        )}
 
         <section aria-label="Datos recabados" className="grid gap-4 sm:grid-cols-2">
           <StatTile
             label="Viviendas registradas"
             value={m.dwellings.known.toLocaleString("es-MX")}
             caption={
-              <>
-                En {m.dwellings.reportedUnits} cédulas enviadas
-                {m.dwellings.unknownUnits > 0 && ` · ${m.dwellings.unknownUnits} sin dato`}
-              </>
+              showProgress ? (
+                <>
+                  En {m.dwellings.reportedUnits} cédulas enviadas
+                  {m.dwellings.unknownUnits > 0 && ` · ${m.dwellings.unknownUnits} sin dato`}
+                </>
+              ) : undefined
             }
           />
           <StatTile
@@ -102,21 +110,23 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
           />
         </section>
 
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">Estado de las unidades por encuestador</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <StatusChart rows={stateByAssignee(rows)} totals={stateTotals(rows)} />
-          </CardContent>
-        </Card>
+        {showProgress && (
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base">Estado de las unidades por encuestador</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <StatusChart rows={stateByAssignee(rows)} totals={stateTotals(rows)} />
+            </CardContent>
+          </Card>
+        )}
 
         <Card>
           <CardHeader>
             <CardTitle className="text-base">Mapa de unidades</CardTitle>
           </CardHeader>
           <CardContent>
-            <UnitMap units={rows} />
+            <UnitMap units={rows} showState={showProgress} />
           </CardContent>
         </Card>
 
@@ -141,7 +151,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
               placeholder="Buscar folio, conjunto, colonia o encuestador"
               hidden={filterParams}
             />
-            <RegistryTable rows={tableRows} minPhotos={minPhotos} />
+            <RegistryTable rows={tableRows} minPhotos={minPhotos} showState={showProgress} />
             <PaginationNav basePath="/dashboard" q={q} page={page} pageCount={pageCount} extra={filterParams} scroll={false} />
           </CardContent>
         </Card>

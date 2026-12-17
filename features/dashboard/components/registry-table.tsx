@@ -5,7 +5,7 @@ import type { UnitRow } from "../rows";
 import { STATE_COLOR } from "../colors";
 
 /** The table twin of the chart and map: same filtered rows, every value readable without color or hover. */
-export function RegistryTable({ rows, minPhotos }: { rows: UnitRow[]; minPhotos: number }) {
+export function RegistryTable({ rows, minPhotos, showState = true }: { rows: UnitRow[]; minPhotos: number; showState?: boolean }) {
   if (rows.length === 0) {
     return <p className="py-8 text-center text-sm text-muted-foreground">No hay unidades con estos filtros.</p>;
   }
@@ -18,7 +18,7 @@ export function RegistryTable({ rows, minPhotos }: { rows: UnitRow[]; minPhotos:
           <TableHead>Conjunto</TableHead>
           <TableHead>Colonia</TableHead>
           <TableHead>Encuestador</TableHead>
-          <TableHead>Estado</TableHead>
+          {showState && <TableHead>Estado</TableHead>}
           <TableHead className="text-right">Fotos</TableHead>
           <TableHead className="text-right">Viviendas</TableHead>
         </TableRow>
@@ -37,12 +37,14 @@ export function RegistryTable({ rows, minPhotos }: { rows: UnitRow[]; minPhotos:
             </TableCell>
             <TableCell>{row.colonia ?? "—"}</TableCell>
             <TableCell>{row.assigneeName ?? <span className="text-muted-foreground">Sin asignar</span>}</TableCell>
-            <TableCell>
-              <span className="flex items-center gap-2">
-                <span className="size-2.5 rounded-[3px]" style={{ background: STATE_COLOR[row.state] }} aria-hidden />
-                {STATE_LABELS[row.state]}
-              </span>
-            </TableCell>
+            {showState && (
+              <TableCell>
+                <span className="flex items-center gap-2">
+                  <span className="size-2.5 rounded-[3px]" style={{ background: STATE_COLOR[row.state] }} aria-hidden />
+                  {STATE_LABELS[row.state]}
+                </span>
+              </TableCell>
+            )}
             <TableCell className="text-right tabular-nums">
               {row.state !== "NOT_STARTED" ? `${row.photos}/${minPhotos}` : "—"}
             </TableCell>

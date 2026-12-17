@@ -20,7 +20,16 @@ const MARKER_RADIUS = 10; // 20px dot + 2px ring: clears the 24px hit-target gui
 
 type Point = Pick<UnitRow, "id" | "folio" | "name" | "state" | "lat" | "lng">;
 
-export function UnitMap({ units, linkToDossier = true }: { units: Point[]; linkToDossier?: boolean }) {
+export function UnitMap({
+  units,
+  linkToDossier = true,
+  showState = true,
+}: {
+  units: Point[];
+  linkToDossier?: boolean;
+  /** false: neutral markers and no state line in the popup (sent/approved info is ADMIN-only). */
+  showState?: boolean;
+}) {
   const points = units.filter((u): u is Point & { lat: number; lng: number } => u.lat !== null && u.lng !== null);
   const missing = units.length - points.length;
 
@@ -59,12 +68,12 @@ export function UnitMap({ units, linkToDossier = true }: { units: Point[]; linkT
               key={point.id}
               center={[point.lat, point.lng]}
               radius={MARKER_RADIUS}
-              pathOptions={{ className: `unit-marker ${STATE_CLASS[point.state]}` }}
+              pathOptions={{ className: `unit-marker ${STATE_CLASS[showState ? point.state : "NOT_STARTED"]}` }}
             >
               <Popup>
                 <p className="font-mono text-xs">{point.folio}</p>
                 <p className="font-semibold">{point.name}</p>
-                <p className="text-xs">{STATE_LABELS[point.state]}</p>
+                {showState && <p className="text-xs">{STATE_LABELS[point.state]}</p>}
                 {linkToDossier && (
                   <Link href={`/unidades/${point.id}`} className="text-xs underline">
                     Ver expediente

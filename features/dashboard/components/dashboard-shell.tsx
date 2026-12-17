@@ -17,6 +17,8 @@ type Props = {
     juntas: string[];
     assignees: { id: string; name: string }[];
   };
+  /** false hides the Estado filter (sent/approved info is ADMIN-only). */
+  showStateFilter?: boolean;
   children: ReactNode;
 };
 
@@ -24,7 +26,7 @@ type Props = {
  * ONE filter row above everything it scopes (never per chart). The URL is the state, so a filtered view is
  * linkable. While the server re-renders, the previous content stays in place at reduced opacity: no skeleton, no jump.
  */
-export function DashboardShell({ filters, options, children }: Props) {
+export function DashboardShell({ filters, options, showStateFilter = true, children }: Props) {
   const router = useRouter();
   const pathname = usePathname();
   const search = useSearchParams();
@@ -41,12 +43,14 @@ export function DashboardShell({ filters, options, children }: Props) {
   return (
     <div className="flex flex-col gap-6">
       <div className="grid grid-cols-2 items-end gap-3 sm:flex sm:flex-wrap" role="group" aria-label="Filtros">
-        <FilterSelect
-          label="Estado"
-          value={filters.state ?? ALL}
-          onChange={(v) => setParam("state", v)}
-          items={[[ALL, "Todos"], ...UNIT_STATES.map((s): [string, string] => [s, STATE_LABELS[s]])]}
-        />
+        {showStateFilter && (
+          <FilterSelect
+            label="Estado"
+            value={filters.state ?? ALL}
+            onChange={(v) => setParam("state", v)}
+            items={[[ALL, "Todos"], ...UNIT_STATES.map((s): [string, string] => [s, STATE_LABELS[s]])]}
+          />
+        )}
         <FilterSelect
           label="Colonia"
           value={filters.colonia ?? ALL}

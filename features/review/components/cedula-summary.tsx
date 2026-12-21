@@ -81,8 +81,8 @@ export function CedulaSummary({
     ["10. Otras unidades privativas", tri(v.otherUnits)],
     ...(v.otherUnits === "YES"
       ? ([
-          ...PRIVATE_UNIT_TYPES.map((type): Row => [`11. ${PRIVATE_UNIT_LABELS[type]}`, num(v.privateUnits[type])]),
-          ["11. Total", total ?? `${privateUnitsKnownSum(v)}+ (parcial)`],
+          ...PRIVATE_UNIT_TYPES.map((type, index): Row => [`11.${index + 1} ${PRIVATE_UNIT_LABELS[type]}`, num(v.privateUnits[type])]),
+          ["Total", total ?? `${privateUnitsKnownSum(v)}+ (parcial)`],
         ] as Row[])
       : []),
   ];
@@ -107,7 +107,7 @@ export function CedulaSummary({
     ["18. Fuente principal", pick(SOURCE_LABELS, v.source)],
     ["19. Evidencia documental", bool(v.hasDocEvidence)],
     ...(v.hasDocEvidence ? ([["20. Tipo de documento", text(v.docType)]] as Row[]) : []),
-    ["22. Observaciones o incidencias", text(v.observations)],
+    ["21. Observaciones o incidencias", text(v.observations)],
   ];
 
   return (

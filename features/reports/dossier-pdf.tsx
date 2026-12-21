@@ -192,7 +192,7 @@ function buildSections(
       { label: "No", on: v.hasDocEvidence === false },
     ] },
     ...(v.hasDocEvidence ? ([{ kind: "text", label: "20. Tipo de documento", value: text(v.docType) }] as Row[]) : []),
-    { kind: "text", label: "22. Observaciones o incidencias", value: text(v.observations) },
+    { kind: "text", label: "21. Observaciones o incidencias", value: text(v.observations) },
   ];
 
   return [a, b, c, d, e].map((rows, i) => ({ letter: STEPS[i].key, title: STEPS[i].title, rows }));

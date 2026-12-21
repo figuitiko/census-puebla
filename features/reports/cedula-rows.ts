@@ -55,8 +55,8 @@ export function cedulaSections(
     ["10. Otras unidades privativas", tri(v.otherUnits)],
     ...(v.otherUnits === "YES"
       ? [
-          ...PRIVATE_UNIT_TYPES.map((type): CedulaRow => [`11. ${PRIVATE_UNIT_LABELS[type]}`, num(v.privateUnits[type])]),
-          ["11. Total", total === null ? `${privateUnitsKnownSum(v)}+ (parcial)` : String(total)] as CedulaRow,
+          ...PRIVATE_UNIT_TYPES.map((type, index): CedulaRow => [`11.${index + 1} ${PRIVATE_UNIT_LABELS[type]}`, num(v.privateUnits[type])]),
+          ["Total", total === null ? `${privateUnitsKnownSum(v)}+ (parcial)` : String(total)] as CedulaRow,
         ]
       : []),
   ];
@@ -81,7 +81,7 @@ export function cedulaSections(
     ["18. Fuente principal", pick(SOURCE_LABELS, v.source)],
     ["19. Evidencia documental", bool(v.hasDocEvidence)],
     ...(v.hasDocEvidence ? ([["20. Tipo de documento", text(v.docType)]] as CedulaRow[]) : []),
-    ["22. Observaciones o incidencias", text(v.observations)],
+    ["21. Observaciones o incidencias", text(v.observations)],
   ];
 
   return [
@@ -144,12 +144,12 @@ export const REGISTRY_COLUMNS: RegistryColumn[] = [
 
   col(1, "9. Total de viviendas", 12, (i) => ifStarted(i, () => nOrNoData(i.v.dwellings))),
   col(1, "10. Otras unidades privativas", 16, (i) => ifStarted(i, () => tri(i.v.otherUnits))),
-  ...PRIVATE_UNIT_TYPES.map((type) =>
-    col(1, `11. ${PRIVATE_UNIT_LABELS[type]}`, 14, (i) =>
+  ...PRIVATE_UNIT_TYPES.map((type, index) =>
+    col(1, `11.${index + 1} ${PRIVATE_UNIT_LABELS[type]}`, 14, (i) =>
       ifStarted(i, () => (i.v.otherUnits === "YES" ? nOrNoData(i.v.privateUnits[type]) : BLANK)),
     ),
   ),
-  col(1, "11. Total", 10, (i) =>
+  col(1, "Total", 10, (i) =>
     ifStarted(i, () => {
       if (i.v.otherUnits === "NO") return 0; // field 11 = No: total is 0 by rule
       if (i.v.otherUnits !== "YES") return BLANK;
@@ -173,8 +173,8 @@ export const REGISTRY_COLUMNS: RegistryColumn[] = [
   col(4, "18. Fuente principal", 30, (i) => ifStarted(i, () => pick(SOURCE_LABELS, i.v.source))),
   col(4, "19. Evidencia documental", 14, (i) => ifStarted(i, () => bool(i.v.hasDocEvidence))),
   col(4, "20. Tipo de documento", 24, (i) => ifStarted(i, () => (i.v.hasDocEvidence ? text(i.v.docType) : BLANK))),
-  col(4, "21. Evidencia fotográfica (fotos confirmadas)", 18, (i) => i.photos),
-  col(4, "22. Observaciones o incidencias", 40, (i) => (i.started ? text(i.v.observations) : BLANK)),
+  col(4, "21. Observaciones o incidencias", 40, (i) => (i.started ? text(i.v.observations) : BLANK)),
+  col(4, "22. Evidencia fotográfica (fotos confirmadas)", 18, (i) => i.photos),
 ];
 
 /** Section bands above the headers, in column order: [title, first column (0-based), last column]. */

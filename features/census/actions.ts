@@ -59,7 +59,7 @@ export async function submitCedula(unitId: string, expectedVersion: number): Pro
   if (capture.evidence.length < capture.minPhotos) {
     issues.push({
       step: 4,
-      message: `21. Cargá al menos ${capture.minPhotos} fotos (tenés ${capture.evidence.length})`,
+      message: `22. Cargá al menos ${capture.minPhotos} fotos (tenés ${capture.evidence.length})`,
     });
   }
   if (issues.length > 0) {

@@ -80,7 +80,7 @@ export default async function ReviewDetailPage(props: PageProps<"/review/[unitId
 
       <section className="flex flex-col gap-3">
         <div className="flex items-center justify-between">
-          <h2 className="text-base font-semibold">21. Evidencia fotográfica</h2>
+          <h2 className="text-base font-semibold">22. Evidencia fotográfica</h2>
           <div className="flex items-center gap-2">
             {capture.evidence.length > 0 && (
               <Button asChild variant="outline" size="sm">

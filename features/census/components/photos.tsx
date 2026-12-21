@@ -120,7 +120,7 @@ export function Photos({ unitId, submissionId, photos, minPhotos, maxPhotos, dis
     <div className="flex flex-col gap-3">
       {!hideHeader && (
         <div className="flex items-center justify-between gap-2">
-          <p className="text-sm font-medium">21. Evidencia fotográfica</p>
+          <p className="text-sm font-medium">22. Evidencia fotográfica</p>
           <Badge variant={enough ? "default" : "secondary"}>
             {photos.length}/{minPhotos}
           </Badge>

@@ -226,7 +226,7 @@ export function SectionE({ values, set, photos }: SectionProps & { photos: React
         />
       )}
       {photos}
-      <Field label="22. Observaciones o incidencias">
+      <Field label="21. Observaciones o incidencias">
         <Textarea
           value={values.observations}
           maxLength={2000}

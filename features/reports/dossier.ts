@@ -1,11 +1,70 @@
+import { get } from "@vercel/blob";
+import sharp from "sharp";
 import { getCapture, type CaptureData } from "@/features/census/queries";
+import { BLOB_ACCESS } from "@/lib/blob";
+import { prisma } from "@/lib/prisma";
+
+/**
+ * Every photo is re-encoded to a small JPEG before it goes in the PDF: react-pdf only embeds JPEG/PNG, and the route
+ * answers through a Vercel function with a 4.5MB response cap (the Descargar PDFs zip also adds them all up). A photo
+ * prints at about 6 cm wide, so 800px is already ~330 dpi. The originals stay in the photos ZIP.
+ * sharp's prebuilt binary decodes JPEG, PNG, WebP and AVIF but NOT HEIC (HEVC), so HEIC photos fall back to a
+ * "No disponible" tile.
+ */
+const MAX_SIDE = 800; // px, long side
+const JPEG_QUALITY = 68;
+const PHOTO_BATCH = 4; // bounded: full-size photos are held in memory while they are converted
+
+export type DossierPhoto = {
+  id: string;
+  contentType: string;
+  /** null = could not be decoded (e.g. HEIC) or the blob could not be read */
+  image: { data: Buffer; format: "jpg" } | null;
+};
 
 export type Dossier = {
   capture: CaptureData;
+  photos: DossierPhoto[];
 };
+
+async function readPhoto(pathname: string): Promise<DossierPhoto["image"]> {
+  try {
+    const blob = await get(pathname, { access: BLOB_ACCESS });
+    if (!blob || blob.statusCode !== 200) return null;
+
+    const original = Buffer.from(await new Response(blob.stream).arrayBuffer());
+    const data = await sharp(original)
+      .rotate() // apply EXIF orientation, otherwise phone photos come out sideways
+      .resize({ width: MAX_SIDE, height: MAX_SIDE, fit: "inside", withoutEnlargement: true })
+      .flatten({ background: "#ffffff" }) // PNG/WebP transparency would turn black as JPEG
+      .jpeg({ quality: JPEG_QUALITY, mozjpeg: true })
+      .toBuffer();
+    return { data, format: "jpg" };
+  } catch (error) {
+    // One unreadable photo must not take the whole dossier down; it is shown as "no disponible".
+    console.error("[dossier] could not read photo", pathname, error);
+    return null;
+  }
+}
 
 export async function getDossier(unitId: string): Promise<Dossier | null> {
   const capture = await getCapture(unitId);
   if (!capture) return null;
-  return { capture };
+
+  const evidence = capture.submissionId
+    ? await prisma.evidence.findMany({
+        where: { submissionId: capture.submissionId, kind: "PHOTO", status: "CONFIRMED" },
+        select: { id: true, pathname: true, contentType: true },
+        orderBy: { createdAt: "asc" },
+      })
+    : [];
+
+  const photos: DossierPhoto[] = [];
+  for (let i = 0; i < evidence.length; i += PHOTO_BATCH) {
+    const batch = evidence.slice(i, i + PHOTO_BATCH);
+    const images = await Promise.all(batch.map((e) => readPhoto(e.pathname)));
+    batch.forEach((e, n) => photos.push({ id: e.id, contentType: e.contentType, image: images[n] }));
+  }
+
+  return { capture, photos };
 }

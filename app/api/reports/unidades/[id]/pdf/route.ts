@@ -5,6 +5,7 @@ import { getDossier } from "@/features/reports/dossier";
 import { DossierPdf } from "@/features/reports/dossier-pdf";
 
 export const runtime = "nodejs"; // react-pdf needs Node APIs
+export const maxDuration = 60; // reading and downscaling up to 20 photos
 
 /** On-demand PDF dossier of one unit. Session + role checked on every request; never cached. */
 export async function GET(_request: NextRequest, ctx: RouteContext<"/api/reports/unidades/[id]/pdf">) {

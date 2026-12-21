@@ -19,7 +19,7 @@ import {
   TRISTATE_LABELS,
 } from "@/lib/catalogs";
 import { NO_DATA } from "./cedula-rows";
-import type { Dossier } from "./dossier";
+import type { Dossier, DossierPhoto } from "./dossier";
 
 // Palette sampled from the municipality's reference cedula.
 const C = {
@@ -112,6 +112,17 @@ const styles = StyleSheet.create({
   choiceOff: { color: C.muted, fontSize: 8 },
   choiceOn: { backgroundColor: C.crimson, color: "#ffffff", fontWeight: 700, fontSize: 8, paddingVertical: 1.5, paddingHorizontal: 6 },
 
+  photoHeader: { flexDirection: "row", alignItems: "center", paddingVertical: 6, paddingHorizontal: 8, backgroundColor: C.cream },
+  photoCount: { backgroundColor: C.wine, color: C.goldSoft, fontSize: 7, fontWeight: 700, paddingVertical: 2, paddingHorizontal: 8, marginLeft: "auto" },
+  photoRow: { flexDirection: "row", paddingHorizontal: 8, paddingTop: 8 },
+  photoTile: { width: "32%", marginRight: "2%", borderWidth: 0.75, borderColor: C.goldSoft, backgroundColor: "#ffffff", padding: 4 },
+  photoTileLast: { marginRight: 0 },
+  photoFrame: { height: 112, backgroundColor: C.cream, justifyContent: "center", alignItems: "center" },
+  photoImg: { width: "100%", height: "100%", objectFit: "contain" },
+  photoBadge: { position: "absolute", top: 0, left: 0, backgroundColor: C.crimson, color: "#ffffff", fontSize: 7, fontWeight: 700, paddingVertical: 2, paddingHorizontal: 5 },
+  photoCaption: { flexDirection: "row", alignItems: "center", marginTop: 3 },
+  photoCaptionLine: { height: 1, flexGrow: 1, backgroundColor: C.goldSoft, marginLeft: 4 },
+  photoCaptionText: { fontSize: 6, color: C.gold, fontWeight: 700 },
   note: { color: C.muted, paddingVertical: 8, paddingHorizontal: 8 },
 });
 
@@ -144,7 +155,7 @@ function choice<T extends string>(label: string, labels: Record<T, string>, sele
 function buildSections(
   v: CedulaValues,
   meta: { folio: string; responsible: string; visitedAt: Date | null },
-): Section[] {
+): { sections: Section[]; photoNumber: number } {
   const total = privateUnitsTotal(v);
   const tri = (label: string, value: CedulaValues["otherUnits"]) => choice(label, TRISTATE_LABELS, value);
   // The printed cedula must read consecutively. Fields 1-10 are always printed; from 11 on, a running counter numbers only
@@ -204,7 +215,9 @@ function buildSections(
     { kind: "text", label: `${next()}. Observaciones o incidencias`, value: text(v.observations) },
   ];
 
-  return [a, b, c, d, e].map((rows, i) => ({ letter: STEPS[i].key, title: STEPS[i].title, rows }));
+  const photoNumber = next(); // the photo grid is always the last field
+  const sections = [a, b, c, d, e].map((rows, i) => ({ letter: STEPS[i].key, title: STEPS[i].title, rows }));
+  return { sections, photoNumber };
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -312,6 +325,78 @@ function RowView({ row, alt }: { row: Row; alt: boolean }) {
   );
 }
 
+const PHOTOS_PER_ROW = 3;
+const ALBUM_LETTER = "F"; // sections A-E are the cedula's; the album closes the dossier
+
+/** The last field of the cedula: confirmed photos as mounted prints (cream matte, gold hairline, crimson number). */
+function PhotoAlbum({ photos, number }: { photos: DossierPhoto[]; number: number }) {
+  const pad = (n: number) => String(n).padStart(2, "0");
+  const rows: { photo: DossierPhoto; index: number }[][] = [];
+  photos.forEach((photo, index) => {
+    if (index % PHOTOS_PER_ROW === 0) rows.push([]);
+    rows[rows.length - 1].push({ photo, index });
+  });
+
+  const header = (
+    <View style={styles.table}>
+      <View style={styles.photoHeader}>
+        <Label label={`${number}. Evidencia fotográfica`} />
+        <Text style={styles.photoCount}>
+          {photos.length} {photos.length === 1 ? "FOTOGRAFÍA" : "FOTOGRAFÍAS"}
+        </Text>
+      </View>
+    </View>
+  );
+
+  if (photos.length === 0) {
+    return (
+      <View>
+        <Band letter={ALBUM_LETTER} title="Evidencia fotográfica" />
+        {header}
+        <View style={styles.table}>
+          <Text style={styles.note}>Sin fotografías confirmadas.</Text>
+        </View>
+      </View>
+    );
+  }
+
+  const [firstRow, ...otherRows] = rows;
+  const renderRow = (row: typeof firstRow, key: number) => (
+    <View key={key} style={styles.photoRow} wrap={false}>
+      {row.map(({ photo, index }, col) => (
+        <View key={photo.id} style={[styles.photoTile, col === PHOTOS_PER_ROW - 1 ? styles.photoTileLast : {}]}>
+          <View style={styles.photoFrame}>
+            {photo.image ? (
+              <Image src={photo.image} style={styles.photoImg} />
+            ) : (
+              <Text style={{ fontSize: 7, color: C.muted }}>No disponible en el PDF</Text>
+            )}
+            <Text style={styles.photoBadge}>{pad(index + 1)}</Text>
+          </View>
+          <View style={styles.photoCaption}>
+            <Text style={styles.photoCaptionText}>
+              FOTO {pad(index + 1)} / {pad(photos.length)}
+            </Text>
+            <View style={styles.photoCaptionLine} />
+          </View>
+        </View>
+      ))}
+    </View>
+  );
+
+  return (
+    <View>
+      {/* Band + header + first row stay together: never a band alone at the bottom of a page. */}
+      <View wrap={false}>
+        <Band letter={ALBUM_LETTER} title="Evidencia fotográfica" />
+        {header}
+        <View style={styles.table}>{renderRow(firstRow, 0)}</View>
+      </View>
+      {otherRows.length > 0 && <View style={styles.table}>{otherRows.map((row, i) => renderRow(row, i + 1))}</View>}
+    </View>
+  );
+}
+
 function SectionView({ section }: { section: Section }) {
   const [first, ...rest] = section.rows;
   return (
@@ -338,21 +423,21 @@ function SectionView({ section }: { section: Section }) {
 }
 
 /**
- * Unit dossier: the cedula (same layout/palette as the municipality's reference). Photos and review history are
- * not part of the PDF: photos have their own zip export, review history lives on the review page.
+ * Unit dossier: the cedula (same layout/palette as the municipality's reference) closed by the photo album, the last
+ * field. Review history is not part of the PDF (it lives on the review page); full-size photos have their own zip.
  * Location is coordinates + an OpenStreetMap link (the plan's fallback while no static-map provider is chosen).
  */
 export function DossierPdf({ dossier }: { dossier: Dossier }) {
-  const { capture } = dossier;
+  const { capture, photos } = dossier;
   const started = capture.submissionId !== null;
 
-  const sections = started
+  const built = started
     ? buildSections(capture.values, {
         folio: capture.folio,
         responsible: capture.authorName ?? "—",
         visitedAt: capture.visitedAt,
       })
-    : [];
+    : null;
 
   return (
     <Document title={`Cédula de Registro ${capture.folio}`} author="dash-senso">
@@ -392,7 +477,10 @@ export function DossierPdf({ dossier }: { dossier: Dossier }) {
             </View>
           </>
         ) : (
-          sections.map((section) => <SectionView key={section.letter} section={section} />)
+          <>
+            {built?.sections.map((section) => <SectionView key={section.letter} section={section} />)}
+            <PhotoAlbum photos={photos} number={built?.photoNumber ?? 0} />
+          </>
         )}
       </Page>
     </Document>

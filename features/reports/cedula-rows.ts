@@ -3,6 +3,7 @@ import {
   GREEN_TYPE_LABELS,
   ORG_FIGURE_LABELS,
   PRIVATE_UNIT_LABELS,
+  privateUnitNumber,
   SOURCE_LABELS,
   TRISTATE_LABELS,
 } from "@/lib/catalogs";
@@ -55,7 +56,7 @@ export function cedulaSections(
     ["10. Otras unidades privativas", tri(v.otherUnits)],
     ...(v.otherUnits === "YES"
       ? [
-          ...PRIVATE_UNIT_TYPES.map((type, index): CedulaRow => [`11.${index + 1} ${PRIVATE_UNIT_LABELS[type]}`, num(v.privateUnits[type])]),
+          ...PRIVATE_UNIT_TYPES.map((type, index): CedulaRow => [`${privateUnitNumber(index)} ${PRIVATE_UNIT_LABELS[type]}`, num(v.privateUnits[type])]),
           ["Total", total === null ? `${privateUnitsKnownSum(v)}+ (parcial)` : String(total)] as CedulaRow,
         ]
       : []),
@@ -145,7 +146,7 @@ export const REGISTRY_COLUMNS: RegistryColumn[] = [
   col(1, "9. Total de viviendas", 12, (i) => ifStarted(i, () => nOrNoData(i.v.dwellings))),
   col(1, "10. Otras unidades privativas", 16, (i) => ifStarted(i, () => tri(i.v.otherUnits))),
   ...PRIVATE_UNIT_TYPES.map((type, index) =>
-    col(1, `11.${index + 1} ${PRIVATE_UNIT_LABELS[type]}`, 14, (i) =>
+    col(1, `${privateUnitNumber(index)} ${PRIVATE_UNIT_LABELS[type]}`, 14, (i) =>
       ifStarted(i, () => (i.v.otherUnits === "YES" ? nOrNoData(i.v.privateUnits[type]) : BLANK)),
     ),
   ),

@@ -21,6 +21,9 @@ export const PRIVATE_UNIT_LABELS: Record<PrivateUnitType, string> = {
   OFICINAS: "Oficinas",
 };
 
+/** Number shown for the Nth private-unit type of field 11: "11.", then "11.1", "11.2"... Total is never numbered. */
+export const privateUnitNumber = (index: number) => (index === 0 ? "11." : `11.${index}`);
+
 export const GREEN_TYPE_LABELS: Record<GreenAreaType, string> = {
   JARDIN: "Jardín",
   CAMELLON: "Camellón",

@@ -5,6 +5,7 @@ import {
   GREEN_TYPE_LABELS,
   ORG_FIGURE_LABELS,
   PRIVATE_UNIT_LABELS,
+  privateUnitNumber,
   SOURCE_LABELS,
   TRISTATE_LABELS,
 } from "@/lib/catalogs";
@@ -81,7 +82,7 @@ export function CedulaSummary({
     ["10. Otras unidades privativas", tri(v.otherUnits)],
     ...(v.otherUnits === "YES"
       ? ([
-          ...PRIVATE_UNIT_TYPES.map((type, index): Row => [`11.${index + 1} ${PRIVATE_UNIT_LABELS[type]}`, num(v.privateUnits[type])]),
+          ...PRIVATE_UNIT_TYPES.map((type, index): Row => [`${privateUnitNumber(index)} ${PRIVATE_UNIT_LABELS[type]}`, num(v.privateUnits[type])]),
           ["Total", total ?? `${privateUnitsKnownSum(v)}+ (parcial)`],
         ] as Row[])
       : []),

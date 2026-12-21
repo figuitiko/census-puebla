@@ -225,7 +225,6 @@ export function SectionE({ values, set, photos }: SectionProps & { photos: React
           onChange={(v) => set("docType", v)}
         />
       )}
-      {photos}
       <Field label="21. Observaciones o incidencias">
         <Textarea
           value={values.observations}
@@ -234,6 +233,7 @@ export function SectionE({ values, set, photos }: SectionProps & { photos: React
           onChange={(event) => set("observations", event.target.value)}
         />
       </Field>
+      {photos}
     </div>
   );
 }

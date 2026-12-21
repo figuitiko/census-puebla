@@ -14,6 +14,7 @@ import {
   GREEN_TYPE_LABELS,
   ORG_FIGURE_LABELS,
   PRIVATE_UNIT_LABELS,
+  privateUnitNumber,
   SOURCE_LABELS,
   TRISTATE_LABELS,
 } from "@/lib/catalogs";
@@ -98,6 +99,7 @@ const styles = StyleSheet.create({
   rowAlt: { backgroundColor: C.cream },
   label: { width: "37%", paddingRight: 10, fontSize: 8, fontWeight: 700, color: C.green, lineHeight: 1.3 },
   labelNum: { color: C.gold },
+  subLabelNum: { fontWeight: 700 },
   subLabel: { width: "37%", paddingRight: 10, paddingLeft: 14, fontSize: 8, color: C.text },
   value: { width: "63%", fontSize: 8, lineHeight: 1.35 },
   big: { fontSize: 13, fontWeight: 700, color: C.crimson },
@@ -145,6 +147,11 @@ function buildSections(
 ): Section[] {
   const total = privateUnitsTotal(v);
   const tri = (label: string, value: CedulaValues["otherUnits"]) => choice(label, TRISTATE_LABELS, value);
+  // The printed cedula must read consecutively. Fields 1-10 are always printed; from 11 on, a running counter numbers only
+  // what is actually printed (no private units, no green areas, no document type = those numbers are skipped, no gaps).
+  // Private units (11, 11.1) is the one exception: it has its own numbering and consumes number 11.
+  let counter = 11;
+  const next = () => counter++;
 
   const a: Row[] = [
     { kind: "folio", label: "1. Folio", value: meta.folio },
@@ -162,37 +169,39 @@ function buildSections(
     tri("10. ¿Se identificaron otras unidades privativas?", v.otherUnits),
     ...(v.otherUnits === "YES"
       ? ([
-          { kind: "subhead", label: "11. Tipo de unidad privativa", value: "Cantidad" },
-          ...PRIVATE_UNIT_TYPES.map((type): Row => ({ kind: "sub", label: PRIVATE_UNIT_LABELS[type], value: num(v.privateUnits[type]) })),
+          { kind: "subhead", label: "Tipo de unidad privativa", value: "Cantidad" },
+          ...PRIVATE_UNIT_TYPES.map((type, index): Row => ({ kind: "sub", label: `${privateUnitNumber(index)} ${PRIVATE_UNIT_LABELS[type]}`, value: num(v.privateUnits[type]) })),
           { kind: "sub", label: "Total", value: total === null ? `${privateUnitsKnownSum(v)}+ (parcial)` : String(total) },
         ] as Row[])
       : []),
   ];
 
+  if (v.otherUnits === "YES") counter = 12; // field 11 was printed above (11, 11.1)
+
   const c: Row[] = [
-    tri("12. ¿Cuenta con áreas verdes?", v.greenAreas),
+    tri(`${next()}. ¿Cuenta con áreas verdes?`, v.greenAreas),
     ...(v.greenAreas === "YES"
       ? ([
-          { kind: "big", label: "13. Número de áreas verdes identificadas", value: num(v.greenAreaCount) },
-          choice("14. Tipo predominante de área verde", GREEN_TYPE_LABELS, v.greenType),
-          choice("15. Condición general observable", GREEN_CONDITION_LABELS, v.greenCondition),
+          { kind: "big", label: `${next()}. Número de áreas verdes identificadas`, value: num(v.greenAreaCount) },
+          choice(`${next()}. Tipo predominante de área verde`, GREEN_TYPE_LABELS, v.greenType),
+          choice(`${next()}. Condición general observable`, GREEN_CONDITION_LABELS, v.greenCondition),
         ] as Row[])
       : []),
   ];
 
   const d: Row[] = [
-    choice("16. Figura(s) identificada(s) [puede seleccionar más de una opción]", ORG_FIGURE_LABELS, v.orgFigures),
-    { kind: "text", label: "17. Características u observaciones relevantes", value: text(v.orgNotes) },
+    choice(`${next()}. Figura(s) identificada(s) [puede seleccionar más de una opción]`, ORG_FIGURE_LABELS, v.orgFigures),
+    { kind: "text", label: `${next()}. Características u observaciones relevantes`, value: text(v.orgNotes) },
   ];
 
   const e: Row[] = [
-    choice("18. Fuente principal de la información", SOURCE_LABELS, v.source),
-    { kind: "choice", label: "19. ¿Se obtuvo evidencia documental?", options: [
+    choice(`${next()}. Fuente principal de la información`, SOURCE_LABELS, v.source),
+    { kind: "choice", label: `${next()}. ¿Se obtuvo evidencia documental?`, options: [
       { label: "Sí", on: v.hasDocEvidence === true },
       { label: "No", on: v.hasDocEvidence === false },
     ] },
-    ...(v.hasDocEvidence ? ([{ kind: "text", label: "20. Tipo de documento", value: text(v.docType) }] as Row[]) : []),
-    { kind: "text", label: "21. Observaciones o incidencias", value: text(v.observations) },
+    ...(v.hasDocEvidence ? ([{ kind: "text", label: `${next()}. Tipo de documento`, value: text(v.docType) }] as Row[]) : []),
+    { kind: "text", label: `${next()}. Observaciones o incidencias`, value: text(v.observations) },
   ];
 
   return [a, b, c, d, e].map((rows, i) => ({ letter: STEPS[i].key, title: STEPS[i].title, rows }));
@@ -201,6 +210,17 @@ function buildSections(
 // ---------------------------------------------------------------------------------------------------------------
 // Pieces
 // ---------------------------------------------------------------------------------------------------------------
+
+/** Sub-row of a field ("11. Local comercial", "11.1 Oficinas", "Total"): same gold number as the regular rows. */
+function SubLabel({ label }: { label: string }) {
+  const match = /^(\d+(?:\.\d+)?\.?)\s+(.*)$/.exec(label);
+  return (
+    <Text style={styles.subLabel}>
+      {match ? <Text style={[styles.labelNum, styles.subLabelNum]}>{match[1]} </Text> : null}
+      {match ? match[2] : label}
+    </Text>
+  );
+}
 
 function Label({ label, style = styles.label }: { label: string; style?: typeof styles.label }) {
   const match = /^(\d+\.)\s*(.*)$/.exec(label);
@@ -286,7 +306,7 @@ function RowView({ row, alt }: { row: Row; alt: boolean }) {
 
   return (
     <View style={rowStyle} wrap={false}>
-      {row.kind === "sub" ? <Text style={styles.subLabel}>▸ {row.label}</Text> : <Label label={row.label} style={row.kind === "subhead" ? { ...styles.label, color: C.wine } : styles.label} />}
+      {row.kind === "sub" ? <SubLabel label={row.label} /> : <Label label={row.label} style={row.kind === "subhead" ? { ...styles.label, color: C.wine } : styles.label} />}
       {body}
     </View>
   );

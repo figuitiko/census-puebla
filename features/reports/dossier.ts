@@ -3,6 +3,8 @@ import sharp from "sharp";
 import { getCapture, type CaptureData } from "@/features/census/queries";
 import { BLOB_ACCESS } from "@/lib/blob";
 import { prisma } from "@/lib/prisma";
+import { renderMunicipioMap, type MunicipioMap } from "./municipio-map";
+import { renderStreetMap, type StreetMap } from "./static-map";
 
 /**
  * Every photo is re-encoded to a small JPEG before it goes in the PDF: react-pdf only embeds JPEG/PNG, and the route
@@ -25,6 +27,8 @@ export type DossierPhoto = {
 export type Dossier = {
   capture: CaptureData;
   photos: DossierPhoto[];
+  /** Location maps; null when the unit has no coordinates or the map could not be built */
+  maps: { municipio: MunicipioMap | null; street: StreetMap | null };
 };
 
 async function readPhoto(pathname: string): Promise<DossierPhoto["image"]> {
@@ -66,5 +70,9 @@ export async function getDossier(unitId: string): Promise<Dossier | null> {
     batch.forEach((e, n) => photos.push({ id: e.id, contentType: e.contentType, image: images[n] }));
   }
 
-  return { capture, photos };
+  const { lat, lng } = capture.values;
+  const [municipio, street] =
+    lat !== null && lng !== null ? await Promise.all([renderMunicipioMap(lat, lng), renderStreetMap(lat, lng)]) : [null, null];
+
+  return { capture, photos, maps: { municipio, street } };
 }

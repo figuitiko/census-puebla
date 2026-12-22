@@ -20,6 +20,8 @@ import {
 } from "@/lib/catalogs";
 import { NO_DATA } from "./cedula-rows";
 import type { Dossier, DossierPhoto } from "./dossier";
+import type { MunicipioMap } from "./municipio-map";
+import { MAP_HEIGHT, MAP_LAYOUT, MAP_WIDTH, type StreetMap } from "./static-map";
 
 // Palette sampled from the municipality's reference cedula.
 const C = {
@@ -79,6 +81,7 @@ const styles = StyleSheet.create({
   rule: { flexDirection: "row", height: 2.5, marginTop: 14, marginBottom: 16 },
 
   band: { flexDirection: "row", alignItems: "stretch", height: 27, borderBottomWidth: 2, borderBottomColor: C.gold, marginTop: 14 },
+  bandLetterWide: { width: 66, fontSize: 9, paddingTop: 9 },
   bandLetter: { width: 36, backgroundColor: C.crimson, color: C.goldSoft, fontSize: 14, fontWeight: 700, textAlign: "center", paddingTop: 6 },
   bandTitle: {
     flexGrow: 1,
@@ -112,6 +115,13 @@ const styles = StyleSheet.create({
   choiceOff: { color: C.muted, fontSize: 8 },
   choiceOn: { backgroundColor: C.crimson, color: "#ffffff", fontWeight: 700, fontSize: 8, paddingVertical: 1.5, paddingHorizontal: 6 },
 
+  mapUnit: { fontSize: 11, fontWeight: 700, color: C.crimson, textAlign: "center", marginTop: 10, marginBottom: 8 },
+  mapFrame: { alignSelf: "center", borderWidth: 2, borderColor: C.gold, padding: 8, backgroundColor: "#ffffff" },
+  mapTitle: { fontSize: 11, fontWeight: 700, color: C.green, textAlign: "center", marginBottom: 6 },
+  mapTag: { position: "absolute", fontSize: 7, fontWeight: 700, color: C.text },
+  mapLabel: { position: "absolute", fontSize: 7, fontWeight: 700, color: C.text, backgroundColor: "#ffffff", borderWidth: 0.75, borderColor: C.crimson, paddingVertical: 1.5, paddingHorizontal: 4 },
+  mapCredit: { fontSize: 5.5, color: C.muted, textAlign: "right", marginTop: 3 },
+  mapInfo: { marginTop: 10 },
   photoHeader: { flexDirection: "row", alignItems: "center", paddingVertical: 6, paddingHorizontal: 8, backgroundColor: C.cream },
   photoCount: { backgroundColor: C.wine, color: C.goldSoft, fontSize: 7, fontWeight: 700, paddingVertical: 2, paddingHorizontal: 8, marginLeft: "auto" },
   photoRow: { flexDirection: "row", paddingHorizontal: 8, paddingTop: 8 },
@@ -245,10 +255,10 @@ function Label({ label, style = styles.label }: { label: string; style?: typeof 
   );
 }
 
-function Band({ letter, title }: { letter?: string; title: string }) {
+function Band({ letter, title, wide }: { letter?: string; title: string; wide?: boolean }) {
   return (
     <View style={styles.band} minPresenceAhead={70}>
-      {letter ? <Text style={styles.bandLetter}>{letter}</Text> : null}
+      {letter ? <Text style={[styles.bandLetter, wide ? styles.bandLetterWide : {}]}>{letter}</Text> : null}
       <Text style={[styles.bandTitle, letter ? {} : { paddingLeft: 14 }]}>{title}</Text>
       <View style={styles.bandDots}>
         <View style={[styles.dot, { backgroundColor: C.gold }]} />
@@ -321,6 +331,92 @@ function RowView({ row, alt }: { row: Row; alt: boolean }) {
     <View style={rowStyle} wrap={false}>
       {row.kind === "sub" ? <SubLabel label={row.label} /> : <Label label={row.label} style={row.kind === "subhead" ? { ...styles.label, color: C.wine } : styles.label} />}
       {body}
+    </View>
+  );
+}
+
+type MapsProps = { capture: Dossier["capture"]; maps: Dossier["maps"] };
+
+/** Info rows under a map: same table look as the cedula, labels with a colon like the municipality's maps. */
+function MapInfo({ capture, source }: { capture: Dossier["capture"]; source: string }) {
+  const { values, folio } = capture;
+  const rows: Row[] = [
+    { kind: "text", label: "Ubicación:", value: `${values.name}, folio ${folio}.` },
+    { kind: "text", label: "Colonia:", value: text(values.colonia) },
+    { kind: "text", label: "Junta Auxiliar/Zona territorial:", value: text(values.juntaAuxiliar) },
+    { kind: "text", label: "Coordenadas:", value: `${values.lat}, ${values.lng}.` },
+    { kind: "text", label: "Fuente:", value: source },
+  ];
+  return (
+    <View style={[styles.table, styles.mapInfo]}>
+      {rows.map((row, i) => (
+        <RowView key={row.label} row={row} alt={i % 2 === 0} />
+      ))}
+    </View>
+  );
+}
+
+const MUNICIPIO_W = 300; // pt
+const STREET_W = 440; // pt
+
+/** MAPA 1 (whole municipality) and MAPA 2 (street level), one page each, after the photo album: the cedula's fields run 1-22 without interruption. */
+function MapPages({ capture, maps }: MapsProps) {
+  const { municipio, street } = maps;
+  const name = capture.values.name;
+  return (
+    <>
+      {municipio && <MunicipioPage capture={capture} map={municipio} name={name} />}
+      {street && <StreetPage capture={capture} map={street} name={name} />}
+    </>
+  );
+}
+
+function MunicipioPage({ capture, map, name }: { capture: Dossier["capture"]; map: MunicipioMap; name: string }) {
+  const k = MUNICIPIO_W / map.width;
+  const h = map.height * k;
+  const labelOnLeft = map.pin.x / map.width > 0.55;
+  return (
+    <View break>
+      <Band letter="MAPA 1." title="Localización en el municipio de Puebla" wide />
+      <Text style={styles.mapUnit}>{name}</Text>
+      <View style={styles.mapFrame}>
+        <Text style={styles.mapTitle}>Localización en el municipio de Puebla</Text>
+        <View style={{ width: MUNICIPIO_W, height: h }}>
+          <Image src={{ data: map.image, format: "png" }} style={{ width: MUNICIPIO_W, height: h }} />
+          <Text
+            style={[
+              styles.mapLabel,
+              { top: map.pin.y * k - 12 },
+              labelOnLeft ? { right: MUNICIPIO_W - map.pin.x * k + 9 } : { left: map.pin.x * k + 9 },
+            ]}
+          >
+            {name}
+          </Text>
+          <Text style={[styles.mapTag, { left: map.arrow.x * k - 3, top: map.arrow.bottom * k + 3 }]}>N</Text>
+          <Text style={[styles.mapTag, { left: map.scale.x * k, top: (map.scale.y - 8) * k - 10 }]}>{map.scaleLabel}</Text>
+        </View>
+      </View>
+      <MapInfo capture={capture} source="Elaboración propia con información del levantamiento de campo y límite municipal de OpenStreetMap." />
+    </View>
+  );
+}
+
+function StreetPage({ capture, map, name }: { capture: Dossier["capture"]; map: StreetMap; name: string }) {
+  const k = STREET_W / MAP_WIDTH;
+  const h = MAP_HEIGHT * k;
+  return (
+    <View break>
+      <Band letter="MAPA 2." title="Localización de la unidad habitacional" wide />
+      <Text style={styles.mapUnit}>{name}</Text>
+      <View style={styles.mapFrame}>
+        <View style={{ width: STREET_W, height: h }}>
+          <Image src={{ data: map.image, format: "jpg" }} style={{ width: STREET_W, height: h }} />
+          <Text style={[styles.mapTag, { left: MAP_LAYOUT.arrowX * k - 3, top: MAP_LAYOUT.arrowBottom * k + 2 }]}>N</Text>
+          <Text style={[styles.mapTag, { left: MAP_LAYOUT.scaleX * k, top: (MAP_LAYOUT.scaleY - 8) * k - 11 }]}>{map.scaleLabel}</Text>
+        </View>
+        <Text style={[styles.mapCredit, { width: STREET_W }]}>© OpenStreetMap contributors</Text>
+      </View>
+      <MapInfo capture={capture} source="Elaboración propia con información del levantamiento de campo y cartografía de OpenStreetMap." />
     </View>
   );
 }
@@ -428,7 +524,7 @@ function SectionView({ section }: { section: Section }) {
  * Location is coordinates + an OpenStreetMap link (the plan's fallback while no static-map provider is chosen).
  */
 export function DossierPdf({ dossier }: { dossier: Dossier }) {
-  const { capture, photos } = dossier;
+  const { capture, photos, maps } = dossier;
   const started = capture.submissionId !== null;
 
   const built = started
@@ -480,6 +576,7 @@ export function DossierPdf({ dossier }: { dossier: Dossier }) {
           <>
             {built?.sections.map((section) => <SectionView key={section.letter} section={section} />)}
             <PhotoAlbum photos={photos} number={built?.photoNumber ?? 0} />
+            <MapPages capture={capture} maps={maps} />
           </>
         )}
       </Page>

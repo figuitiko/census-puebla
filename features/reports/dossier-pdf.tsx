@@ -1,6 +1,6 @@
 /* eslint-disable jsx-a11y/alt-text -- react-pdf <Image> has no alt prop */
 import path from "node:path";
-import { Document, Font, Image, Link, Page, StyleSheet, Text, View } from "@react-pdf/renderer";
+import { Circle, Document, Font, Image, Link, Page, StyleSheet, Svg, Text, View } from "@react-pdf/renderer";
 import type { ReactNode } from "react";
 import {
   PRIVATE_UNIT_TYPES,
@@ -115,6 +115,20 @@ const styles = StyleSheet.create({
   choiceOff: { color: C.muted, fontSize: 8 },
   choiceOn: { backgroundColor: C.crimson, color: "#ffffff", fontWeight: 700, fontSize: 8, paddingVertical: 1.5, paddingHorizontal: 6 },
 
+  coverLabel: { fontSize: 13, fontWeight: 700, color: C.gold, letterSpacing: 0.5 },
+  coverFolio: { fontSize: 13, fontWeight: 700, color: C.crimson, marginTop: 8 },
+  coverName: { fontSize: 24, fontWeight: 700, color: C.wine, marginTop: 8, lineHeight: 1.2, maxWidth: 440 },
+  coverInfo: { backgroundColor: C.cream, paddingVertical: 8, paddingHorizontal: 14, marginTop: 24, alignSelf: "flex-start", minWidth: 300, maxWidth: 470 },
+  coverInfoRow: { flexDirection: "row", paddingVertical: 3.5 },
+  coverInfoLabel: { fontSize: 10, fontWeight: 700, color: C.green, marginRight: 6 },
+  coverInfoValue: { fontSize: 10, color: C.text, flexShrink: 1 },
+  tocItem: { flexDirection: "row", alignItems: "stretch" },
+  tocBar: { width: 26, backgroundColor: C.wine, justifyContent: "center", alignItems: "center" },
+  tocNum: { fontSize: 16, fontWeight: 700, color: C.goldSoft },
+  tocBody: { paddingVertical: 14, paddingLeft: 14, flexShrink: 1 },
+  tocTitle: { fontSize: 13, fontWeight: 700, color: C.wine },
+  tocPage: { fontSize: 10, fontWeight: 700, color: C.crimson, marginLeft: 22 },
+  tocSub: { fontSize: 8, color: "#666666", marginTop: 3 },
   mapUnit: { fontSize: 11, fontWeight: 700, color: C.crimson, textAlign: "center", marginTop: 10, marginBottom: 8 },
   mapFrame: { alignSelf: "center", borderWidth: 2, borderColor: C.gold, padding: 8, backgroundColor: "#ffffff" },
   mapTitle: { fontSize: 11, fontWeight: 700, color: C.green, textAlign: "center", marginBottom: 6 },
@@ -365,8 +379,9 @@ function MapPages({ capture, maps }: MapsProps) {
   const name = capture.values.name;
   return (
     <>
+      <PageMark section="maps" />
       {municipio && <MunicipioPage capture={capture} map={municipio} name={name} />}
-      {street && <StreetPage capture={capture} map={street} name={name} />}
+      {street && <StreetPage capture={capture} map={street} name={name} brk={municipio !== null} />}
     </>
   );
 }
@@ -376,7 +391,7 @@ function MunicipioPage({ capture, map, name }: { capture: Dossier["capture"]; ma
   const h = map.height * k;
   const labelOnLeft = map.pin.x / map.width > 0.55;
   return (
-    <View break>
+    <View>
       <Band letter="MAPA 1." title="Localización en el municipio de Puebla" wide />
       <Text style={styles.mapUnit}>{name}</Text>
       <View style={styles.mapFrame}>
@@ -401,11 +416,11 @@ function MunicipioPage({ capture, map, name }: { capture: Dossier["capture"]; ma
   );
 }
 
-function StreetPage({ capture, map, name }: { capture: Dossier["capture"]; map: StreetMap; name: string }) {
+function StreetPage({ capture, map, name, brk }: { capture: Dossier["capture"]; map: StreetMap; name: string; brk: boolean }) {
   const k = STREET_W / MAP_WIDTH;
   const h = MAP_HEIGHT * k;
   return (
-    <View break>
+    <View break={brk}>
       <Band letter="MAPA 2." title="Localización de la unidad habitacional" wide />
       <Text style={styles.mapUnit}>{name}</Text>
       <View style={styles.mapFrame}>
@@ -523,9 +538,143 @@ function SectionView({ section }: { section: Section }) {
  * field. Review history is not part of the PDF (it lives on the review page); full-size photos have their own zip.
  * Location is coordinates + an OpenStreetMap link (the plan's fallback while no static-map provider is chosen).
  */
-export function DossierPdf({ dossier }: { dossier: Dossier }) {
+/** Where each section starts. Filled by a first render, read by the cover of the second (the cover is a fixed one page). */
+export type SectionPages = { maps?: number; cedula?: number; photos?: number };
+
+const MARK = { maps: "mark-maps", cedula: "mark-cedula", photos: "mark-photos" } as const;
+
+/** Zero-height anchor. After layout, `findSectionPages` looks for these ids to learn which page each section starts on. */
+function PageMark({ section }: { section: keyof SectionPages }) {
+  return <View id={MARK[section]} style={{ height: 0 }} />;
+}
+
+type LayoutNode = { props?: { id?: string }; children?: LayoutNode[] };
+
+/** Reads the layout react-pdf hands to `<Document onRender>`: the page (1-based) of every PageMark. */
+export function findSectionPages(layout: { children?: LayoutNode[] }): SectionPages {
+  const found: SectionPages = {};
+  const visit = (node: LayoutNode, page: number) => {
+    const section = (Object.keys(MARK) as (keyof SectionPages)[]).find((key) => MARK[key] === node.props?.id);
+    if (section) found[section] ??= page;
+    node.children?.forEach((child) => visit(child, page));
+  };
+  layout.children?.forEach((pageNode, index) => visit(pageNode, index + 1));
+  return found;
+}
+
+function Footer() {
+  return (
+    <>
+      <Image src={asset("header.png")} style={styles.headerImg} fixed />
+      <Image src={asset("footer.png")} style={styles.footerImg} fixed />
+      <View style={styles.footer} fixed>
+        <Text>Cédula de Registro   |   </Text>
+        <Text
+          style={{ color: C.wine, fontWeight: 700 }}
+          render={({ pageNumber, totalPages }) => `Página ${pageNumber} de ${totalPages}`}
+        />
+      </View>
+    </>
+  );
+}
+
+function TriRule() {
+  return (
+    <View style={styles.rule}>
+      <View style={{ flexGrow: 6, backgroundColor: C.wine }} />
+      <View style={{ flexGrow: 2, backgroundColor: C.crimson }} />
+      <View style={{ flexGrow: 2, backgroundColor: C.gold }} />
+    </View>
+  );
+}
+
+/** Front page: folio, unit, where it is, and the index of what the dossier holds with the page each part starts on. */
+function Cover({ capture, hasMaps, started, pages }: { capture: Dossier["capture"]; hasMaps: boolean; started: boolean; pages: SectionPages }) {
+  const { values, folio } = capture;
+  const info: [string, string][] = [
+    ["Colonia:", text(values.colonia)],
+    ["Junta auxiliar:", text(values.juntaAuxiliar)],
+    ["Domicilio o referencia:", text(values.address)],
+    ["Georreferenciación:", values.lat !== null && values.lng !== null ? `${values.lat}, ${values.lng}` : NO_DATA],
+  ];
+  const toc = [
+    ...(hasMaps
+      ? [{ title: "Mapa de localización", page: pages.maps, sub: "Mapa 1. Localización en el municipio de Puebla · Mapa 2. Localización detallada." }]
+      : []),
+    ...(started
+      ? [
+          { title: "Cédula de registro", page: pages.cedula, sub: "Control e identificación, viviendas, áreas verdes, organización y fuentes" },
+          { title: "Evidencia fotográfica georreferenciada", page: pages.photos, sub: null as string | null },
+        ]
+      : []),
+  ];
+
+  return (
+    <Page size="A4" style={styles.page}>
+      {/* Faint concentric arcs behind the lower right, like the municipality's cover art. */}
+      <Svg style={{ position: "absolute", right: -110, bottom: FOOTER_H + 10 }} width={420} height={420} viewBox="0 0 420 420">
+        {[60, 90, 120, 150, 180, 210, 240, 270, 300, 330, 360, 390].map((r) => (
+          <Circle key={r} cx={420} cy={420} r={r} fill="none" stroke="#f8f5e8" strokeWidth={6} />
+        ))}
+      </Svg>
+
+      <Footer />
+
+      <View style={{ marginTop: 60 }}>
+        <TriRule />
+      </View>
+
+      <View style={{ marginTop: 70 }}>
+        <Text style={styles.coverLabel}>EXPEDIENTE</Text>
+        <Text style={styles.coverFolio}>{folio}</Text>
+        <Text style={styles.coverName}>{values.name}</Text>
+
+        <View style={styles.coverInfo}>
+          {info.map(([label, value]) => (
+            <View key={label} style={styles.coverInfoRow}>
+              <Text style={styles.coverInfoLabel}>{label}</Text>
+              <Text style={styles.coverInfoValue}>{value}</Text>
+            </View>
+          ))}
+        </View>
+      </View>
+
+      {toc.length > 0 && (
+        <View style={{ marginTop: 50 }}>
+          <Text style={[styles.coverLabel, { marginBottom: 14 }]}>CONTENIDO</Text>
+          {toc.map((item, index) => (
+            <View key={item.title} style={styles.tocItem} wrap={false}>
+              <View style={styles.tocBar}>
+                <Text style={styles.tocNum}>{index + 1}</Text>
+              </View>
+              <View style={styles.tocBody}>
+                <View style={{ flexDirection: "row", alignItems: "baseline" }}>
+                  <Text style={styles.tocTitle}>{item.title}</Text>
+                  <Text style={styles.tocPage}>Pág. {item.page ?? ""}</Text>
+                </View>
+                {item.sub && <Text style={styles.tocSub}>{item.sub}</Text>}
+              </View>
+            </View>
+          ))}
+        </View>
+      )}
+    </Page>
+  );
+}
+
+export function DossierPdf({
+  dossier,
+  pages = {},
+  onLayout,
+}: {
+  dossier: Dossier;
+  pages?: SectionPages;
+  /** Called with the finished layout; used by a first pass to learn the section pages */
+  onLayout?: (layout: { children?: LayoutNode[] }) => void;
+}) {
   const { capture, photos, maps } = dossier;
   const started = capture.submissionId !== null;
+  const hasMaps = started && (maps.municipio !== null || maps.street !== null);
 
   const built = started
     ? buildSections(capture.values, {
@@ -536,49 +685,52 @@ export function DossierPdf({ dossier }: { dossier: Dossier }) {
     : null;
 
   return (
-    <Document title={`Cédula de Registro ${capture.folio}`} author="dash-senso">
+    <Document
+      title={`Cédula de Registro ${capture.folio}`}
+      author="dash-senso"
+      onRender={(event) => {
+        const layout = (event as { _INTERNAL__LAYOUT__DATA_?: { children?: LayoutNode[] } })._INTERNAL__LAYOUT__DATA_;
+        if (layout) onLayout?.(layout);
+      }}
+    >
+      <Cover capture={capture} hasMaps={hasMaps} started={started} pages={pages} />
+
       <Page size="A4" style={styles.page}>
-        <Image src={asset("header.png")} style={styles.headerImg} fixed />
-        <Image src={asset("footer.png")} style={styles.footerImg} fixed />
-        <View style={styles.footer} fixed>
-          <Text>Cédula de Registro   |   </Text>
-          <Text
-            style={{ color: C.wine, fontWeight: 700 }}
-            render={({ pageNumber, totalPages }) => `Página ${pageNumber} de ${totalPages}`}
-          />
-        </View>
+        <Footer />
 
-        <View style={styles.titleBlock}>
-          <Image src={asset("logo.png")} style={styles.logo} />
-          <View>
-            <Text style={styles.title}>Cédula de Registro</Text>
-            <Text style={styles.subtitle}>
-              Unidades habitacionales constituidas bajo el régimen de propiedad en condominio – Municipio de Puebla
-            </Text>
-          </View>
-        </View>
-        <View style={styles.rule}>
-          <View style={{ flexGrow: 6, backgroundColor: C.wine }} />
-          <View style={{ flexGrow: 2, backgroundColor: C.crimson }} />
-          <View style={{ flexGrow: 2, backgroundColor: C.gold }} />
-        </View>
+        {/* Order = the cover's index: maps, the cedula (fields 1-21), then the photos (field 22). */}
+        {hasMaps && <MapPages capture={capture} maps={maps} />}
 
-        {!started ? (
-          <>
-            <Band title="Estado" />
-            <View style={styles.table}>
-              <Text style={styles.note}>
-                {capture.folio} · {capture.values.name}: todavía no se inició la cédula de esta unidad.
+        <View break={hasMaps}>
+          <PageMark section="cedula" />
+          <View style={styles.titleBlock}>
+            <Image src={asset("logo.png")} style={styles.logo} />
+            <View>
+              <Text style={styles.title}>Cédula de Registro</Text>
+              <Text style={styles.subtitle}>
+                Unidades habitacionales constituidas bajo el régimen de propiedad en condominio – Municipio de Puebla
               </Text>
             </View>
-          </>
-        ) : (
-          <>
-            {built?.sections.map((section) => <SectionView key={section.letter} section={section} />)}
-            <PhotoAlbum photos={photos} number={built?.photoNumber ?? 0} />
-            <MapPages capture={capture} maps={maps} />
-          </>
-        )}
+          </View>
+          <TriRule />
+
+          {!started ? (
+            <>
+              <Band title="Estado" />
+              <View style={styles.table}>
+                <Text style={styles.note}>
+                  {capture.folio} · {capture.values.name}: todavía no se inició la cédula de esta unidad.
+                </Text>
+              </View>
+            </>
+          ) : (
+            <>
+              {built?.sections.map((section) => <SectionView key={section.letter} section={section} />)}
+              <PageMark section="photos" />
+              <PhotoAlbum photos={photos} number={built?.photoNumber ?? 0} />
+            </>
+          )}
+        </View>
       </Page>
     </Document>
   );

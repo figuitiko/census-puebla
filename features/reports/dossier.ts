@@ -51,6 +51,21 @@ async function readPhoto(pathname: string): Promise<DossierPhoto["image"]> {
   }
 }
 
+/**
+ * Same dossier with the photos and maps swapped for empty placeholders. Photo tiles and map frames have fixed sizes, so
+ * the layout (and therefore every page number) is identical, but a first pass over it skips the image work.
+ */
+export function layoutOnly(dossier: Dossier, placeholders: { png: Buffer; jpg: Buffer }): Dossier {
+  return {
+    ...dossier,
+    photos: dossier.photos.map((photo) => ({ ...photo, image: null })),
+    maps: {
+      municipio: dossier.maps.municipio && { ...dossier.maps.municipio, image: placeholders.png },
+      street: dossier.maps.street && { ...dossier.maps.street, image: placeholders.jpg },
+    },
+  };
+}
+
 export async function getDossier(unitId: string): Promise<Dossier | null> {
   const capture = await getCapture(unitId);
   if (!capture) return null;
